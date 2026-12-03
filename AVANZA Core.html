@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AVANZA Core</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an internal operating console for a lender — calm, dense, exact.
+   IDEA: one back office with two doors, Financiero and Bancario, opened by each person's entitlements.
+   PICTURE: the decision engine's plan ladder and the live portfolio figures; everything clickable.
+   COLOUR and TYPE: dark ink sidebar, off-white work area, AVANZA green for action, amber and red only for risk; Space Grotesk + Inter.
+   LAYOUT: top bar with module switch, side menu, content column up to 1280px; menu becomes a scroll row on phones. */
+:root{color-scheme:light;--bg:#F4F6F3;--line:#E2E6E1;--ink:#15201B;--mute:#5B6862;--soft:#4A5751;--g:#0F6B55;--gs:#E3F1EC;--gd:#0A4E3E;--am:#7A4A00;--ams:#FFF1D6;--rd:#A8322A;--rds:#FBE9E7;--bl:#1F4F8F;--bls:#E7EEF8;--t1:#0F6B55;--t2:#C98A14;--t3:#C2412D}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg)}
+body{font:15px/1.5 Inter,system-ui,sans-serif;color:var(--ink);overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #7FD9BE;outline-offset:1px}
+.topb{background:var(--ink);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:14px 20px;padding:10px 20px;position:sticky;top:0;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font:700 18px "Space Grotesk",sans-serif}
+.logo i{width:32px;height:32px;border-radius:9px;background:var(--g);display:grid;place-items:center;font-style:normal}
+.seg{display:flex;background:#22302A;border-radius:10px;padding:3px}
+.seg button{border:0;background:none;color:#C9D3CE;padding:0 14px;height:36px;border-radius:8px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button.on{background:#fff;color:var(--ink)}
+.who{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:13px;color:#C9D3CE}
+.who b{color:#fff;font-weight:600}
+.lnk{background:none;border:1px solid #3B4A43;color:#fff;border-radius:8px;height:34px;padding:0 10px;cursor:pointer;font-size:13px}
+.shell{display:flex;flex-wrap:wrap;min-height:calc(100vh - 56px)}
+.side{flex:0 0 220px;background:#fff;border-right:1px solid var(--line);padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.side .ns{font-size:12px;font-weight:600;color:var(--mute);padding:6px 10px 8px}
+.side button{display:flex;align-items:center;gap:10px;border:0;background:none;text-align:left;padding:0 12px;height:42px;border-radius:9px;cursor:pointer;font-size:14px;color:var(--soft);width:100%}
+.side button:hover{background:#F1F4F2;color:var(--ink)}
+.side button.on{background:var(--gs);color:var(--gd);font-weight:600}
+.side .cnt{margin-left:auto;font-size:12px;background:var(--rds);color:var(--rd);border-radius:999px;padding:0 7px;font-weight:600}
+main{flex:999 1 600px;padding:24px 28px 48px;display:flex;flex-direction:column;gap:16px;max-width:1320px}
+h1{margin:0;font:600 28px/1.15 "Space Grotesk",sans-serif}
+h2{margin:0;font:600 17px/1.25 "Space Grotesk",sans-serif}
+.sub{font-size:14px;color:var(--mute);margin:4px 0 0}
+.hd{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid{display:grid;gap:14px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.kl{font-size:13px;color:var(--mute)}.kv{font:700 28px/1.15 "Space Grotesk",sans-serif;margin:4px 0;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:600;border-radius:999px;padding:3px 9px;white-space:nowrap;display:inline-block}
+.t-g{background:var(--gs);color:var(--gd)}.t-a{background:var(--ams);color:var(--am)}.t-r{background:var(--rds);color:var(--rd)}.t-b{background:var(--bls);color:var(--bl)}.t-n{background:#EEF1EE;color:#3F4B45}
+.btn{height:40px;padding:0 14px;border:0;border-radius:9px;background:var(--g);color:#fff;font-weight:600;font-size:14px;cursor:pointer;white-space:nowrap}
+.btn.gh{background:#fff;color:var(--ink);border:1px solid #CBD3CE}
+.btn.rd{background:var(--rd)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.chip{height:34px;padding:0 12px;border:1px solid #CBD3CE;border-radius:999px;background:#fff;cursor:pointer;font-size:13px;font-weight:600}
+.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.br{display:grid;grid-template-columns:96px minmax(0,1fr) 54px;gap:10px;align-items:center;font-size:13px}
+.tr{height:10px;border-radius:5px;background:#EEF1EE;overflow:hidden}.tr i{display:block;height:100%;border-radius:5px}
+table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:10px;border-bottom:1px solid #EEF1EE;white-space:nowrap}
+.r{text-align:right}
+tr.sel td{background:#F1F8F5}
+tr.click{cursor:pointer}tr.click:hover td{background:#F7FAF8}
+.scroll{overflow-x:auto}
+.split{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.lst{display:flex;flex-direction:column;gap:8px;flex:1 1 280px;max-width:340px}
+.qi{display:flex;flex-direction:column;gap:3px;text-align:left;width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:11px 12px;cursor:pointer}
+.qi:hover{border-color:#9FB5AB}.qi.on{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.kr{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:7px 0;border-bottom:1px solid #EEF1EE}.kr span:first-child{color:var(--soft)}.kr:last-child{border-bottom:0}
+.lad{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:9px;background:#F4F6F3;font-size:14px}
+.msg{max-width:80%;padding:9px 12px;font-size:14px;line-height:1.45;border-radius:12px}
+.out{align-self:flex-end;background:#DCF3E7;border-bottom-right-radius:2px}.in{align-self:flex-start;background:#fff;border:1px solid var(--line);border-bottom-left-radius:2px}.hum{align-self:flex-end;background:var(--bls);border-bottom-right-radius:2px}
+.ts{display:block;font-size:11px;color:var(--mute);margin-top:3px;text-align:right}
+.sys{align-self:center;font-size:12px;color:var(--mute);background:#fff;border-radius:999px;padding:4px 12px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.ov{position:fixed;inset:0;background:rgba(10,20,16,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:#fff;border-radius:16px;padding:22px;width:min(460px,100%);display:flex;flex-direction:column;gap:14px}
+.dlg label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:600}
+.dlg input,.dlg select,.inp{height:44px;border:1px solid #CBD3CE;border-radius:9px;padding:0 12px;font-size:16px;background:#fff}
+.toast{position:fixed;right:20px;bottom:20px;background:var(--ink);color:#fff;padding:12px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:360px}
+.pick{display:flex;flex-direction:column;gap:6px;text-align:left;border:1px solid var(--line);background:#fff;border-radius:14px;padding:18px;cursor:pointer}
+.pick:hover{border-color:var(--g);box-shadow:0 0 0 1px var(--g)}
+.note{font-size:12px;color:var(--mute)}
+@media(max-width:1100px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:860px){.side{flex:1 1 100%;flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px}.side .ns{display:none}.side button{flex:none;width:auto}.g3,.g2{grid-template-columns:minmax(0,1fr)}main{padding:18px 14px 40px}.lst{max-width:none}}
+@media(max-width:520px){.g4,.g5{grid-template-columns:repeat(2,minmax(0,1fr))}.who span{display:none}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:24px">Cargando AVANZA Core…</p></div>
+<script>
+{
+/* ================= DATA (ilustrativa) ================= */
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=n=>(n<0?'−':'')+'$'+Math.abs(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const $0=n=>(n<0?'−':'')+'$'+Math.round(Math.abs(n)).toLocaleString('en-US');
+const n0=n=>Math.round(n).toLocaleString('en-US');
+const pct=(n,d=1)=>(n*100).toFixed(d)+'%';
+const now=()=>new Date().toLocaleTimeString('es-SV',{hour:'2-digit',minute:'2-digit',hour12:false});
+const PLANS=[{n:1,tme:.454,min:740,tier:0},{n:2,tme:.552,min:680,tier:0},{n:3,tme:.658,min:620,tier:1},{n:4,tme:.730,min:560,tier:2}];
+const cuotaQ=(P,tme,meses)=>{const n=meses*2,i=tme/24;return P*i/(1-Math.pow(1+i,-n))};
+const TIERS=[{n:'Nivel 1',plans:'Planes 1–2',risk:'menor riesgo',c:'var(--t1)',tot:500000,dep:410000,rep:38000,inv:214,loans:236,rate:.08},{n:'Nivel 2',plans:'Plan 3',risk:'riesgo medio',c:'var(--t2)',tot:250000,dep:230000,rep:21000,inv:131,loans:122,rate:.09},{n:'Nivel 3',plans:'Plan 4',risk:'mayor riesgo',c:'var(--t3)',tot:250000,dep:160000,rep:9000,inv:96,loans:84,rate:.10}];
+const MOD={fin:{name:'Core Financiero',views:[['tablero','Tablero de cartera'],['motor','Motor de decisión'],['expedientes','Expedientes'],['cobranza','Cobranza IA'],['fondos','Fondos por nivel']]},ban:{name:'Core Bancario',views:[['reportes','Reportes financieros'],['inversionistas','Inversionistas'],['conciliacion','Conciliación bancaria']]}};
+const USERS=[
+ {id:'diego',name:'Diego Aparicio',role:'Presidente',ent:{fin:['tablero','motor','expedientes','cobranza','fondos'],ban:['reportes','inversionistas','conciliacion']},canExc:true},
+ {id:'ana',name:'Ana Rivas',role:'Supervisora de Créditos y Cobranza',ent:{fin:['tablero','motor','expedientes','cobranza','fondos']},canExc:true},
+ {id:'luis',name:'Luis Pérez',role:'Analista de crédito',ent:{fin:['motor','expedientes']},canExc:false},
+ {id:'roberto',name:'Roberto Chávez',role:'Finanzas',ent:{ban:['reportes','inversionistas','conciliacion']},canExc:false}
+];
+const APPS=[
+ {id:'AV-0418',name:'María José Hernández López',dui:'04812763-5',city:'San Miguel',inc:640,emp:36,moto:'Honda CB125F',price:2450,amt:2000,meses:24,dealer:'Moto Express',vend:'Carlos Mejía',t:'11:14',eq:{score:712,seg:'Limpio',act:'1 tarjeta, al día',late:'Ninguno',q:2},st:null},
+ {id:'AV-0419',name:'José Antonio Martínez',dui:'03377210-1',city:'Usulután',inc:520,emp:14,moto:'Haojue DK150',price:1950,amt:1650,meses:36,dealer:'Moto Centro',vend:'Sofía Ramos',t:'10:51',eq:null,alt:'Recibos de luz al día, 12 meses',st:null},
+ {id:'AV-0420',name:'Daniel Ernesto Flores',dui:'05120988-7',city:'San Salvador',inc:420,emp:20,moto:'Honda CB125F',price:2450,amt:2000,meses:24,dealer:'Moto Express',vend:'Carlos Mejía',t:'10:44',eq:{score:701,seg:'Limpio',act:'Ninguno',late:'Ninguno',q:1},st:null},
+ {id:'AV-0421',name:'Karla Beatriz Romero',dui:'02266541-3',city:'Santa Ana',inc:480,emp:26,moto:'Suzuki GN125',price:2150,amt:1820,meses:24,dealer:'Moto Express',vend:'Carlos Mejía',t:'10:37',eq:{score:651,seg:'Limpio',act:'1 préstamo personal, al día',late:'1 de 15 días hace 2 años',q:3},st:null},
+ {id:'AV-0422',name:'Luis Fernando Ayala',dui:'04901276-0',city:'La Libertad',inc:700,emp:48,moto:'Yamaha YBR125',price:2380,amt:1980,meses:36,dealer:'Motos del Pacífico',vend:'Kevin Rivas',t:'10:20',eq:{score:640,seg:'Limpio',act:'1 tarjeta, al día',late:'Ninguno',q:1},st:null,hold:true},
+ {id:'AV-0423',name:'Rosa Elena Portillo',dui:'01988430-2',city:'Sonsonate',inc:450,emp:9,moto:'Honda Wave 110',price:1450,amt:1200,meses:24,dealer:'Moto Centro',vend:'Sofía Ramos',t:'09:58',eq:{score:538,seg:'Con atrasos',act:'2 tarjetas',late:'Atraso de 45 días hace 8 meses',q:6},st:null}
+];
+function evaluate(a){
+ const L=[];let res=null;
+ if(a.eq&&a.eq.score<560){return{kind:'rechazo',reason:'F1 (score Equifax) '+a.eq.score+' bajo el mínimo de historial (560)',ladder:PLANS.map(p=>[p,'No evaluado','n'])}}
+ if(!a.eq){const p=PLANS[2],c=cuotaQ(a.amt,p.tme,a.meses),r=c*2/a.inc;return{kind:'exc',plan:3,reason:'Sin historial en Equifax (Ruta B): pago alternativo verificado. Revisión del analista.',ratio:r,cuota:c,ladder:PLANS.map(q=>[q,q.n<3?'Requiere historial Equifax':q.n===3?'Propuesto por Ruta B':'No evaluado',q.n===3?'a':'n'])}}
+ for(const p of PLANS){
+  const c=cuotaQ(a.amt,p.tme,a.meses),r=c*2/a.inc;
+  if(res){L.push([p,'No evaluado','n']);continue}
+  if(a.eq.score<p.min){L.push([p,'No califica: F1 (score Equifax) '+a.eq.score+' < '+p.min,'x']);continue}
+  if(r<=.30){res={kind:'ok',plan:p.n,cuota:c,ratio:r};L.push([p,'Califica · asignado','ok']);continue}
+  if(p.n<=2&&r<=.40){res={kind:'exc',plan:p.n,cuota:c,ratio:r,reason:'F2 (relación cuota / ingreso) '+pct(r)+': entre 30% y 40%, permitido en Planes 1–2 solo con aprobación de la Supervisora.'};L.push([p,'Excepción: F2 '+pct(r),'a']);continue}
+  L.push([p,'No califica: F2 (relación cuota / ingreso) '+pct(r)+' > 30%','x']);
+ }
+ if(!res){const p=PLANS[3];const need=a.amt-(.30*a.inc/2)/(cuotaQ(1,p.tme,a.meses));res={kind:'prima',plan:4,reason:'Ningún plan cumple F2 (relación cuota / ingreso) con este monto. Subir la prima.',extra:Math.ceil(need/10)*10}}
+ if(res.kind==='ok'&&a.hold)res={...res,kind:'hold',reason:'Aprobada, pero el fondo '+TIERS[PLANS[res.plan-1].tier].n+' no tiene disponible suficiente hoy.'};
+ res.ladder=L;return res;
+}
+const LOANS=[
+ {id:'AV-0418',name:'María José Hernández López',tel:'7845-1290',plan:2,amt:2000,cuota:63.21,paid:5,of:48,saldo:1812.40,late:0,dealer:'Moto Express',moto:'Honda CB125F',hist:{4:3}},
+ {id:'AV-0391',name:'José Antonio Martínez',tel:'7012-4488',plan:3,amt:1650,cuota:62.50,paid:7,of:72,saldo:1532.10,late:12,dealer:'Moto Centro',moto:'Haojue DK150',hist:{8:12},owner:null,prom:'28 nov · incumplida'},
+ {id:'AV-0377',name:'Karen Lissette Guevara',tel:'7690-3315',plan:1,amt:1500,cuota:55.20,paid:9,of:48,saldo:1188.00,late:2,dealer:'Motos del Pacífico',moto:'Suzuki GN125',hist:{10:2}},
+ {id:'AV-0360',name:'Mario Alberto Cruz',tel:'7123-0076',plan:4,amt:1900,cuota:71.80,paid:10,of:72,saldo:1704.55,late:33,dealer:'Moto Centro',moto:'Yamaha YBR125',hist:{9:6,11:33}},
+ {id:'AV-0355',name:'Gabriela Sofía Alas',tel:'7555-9012',plan:2,amt:2000,cuota:62.50,paid:11,of:48,saldo:1566.30,late:1,dealer:'Moto Express',moto:'Honda CB125F',hist:{12:1}},
+ {id:'AV-0340',name:'Daniel Ernesto Flores',tel:'7230-8841',plan:2,amt:1600,cuota:48.00,paid:12,of:72,saldo:1368.90,late:4,dealer:'Moto Express',moto:'Haojue DK150',hist:{13:4},prom:'3 dic'}
+];
+const CONV={'AV-0391':[['out','Hola José Antonio, te saluda AVANZA. Tu cuota de $62.50 venció el 20 de noviembre. ¿Te ayudo a ponerte al día? Recuerda que no cobramos recargos.','21 nov 09:00 · Agente IA'],['in','Ahorita no tengo, me atrasaron el pago en el trabajo','21 nov 12:47'],['out','Entiendo. ¿Qué fecha te queda bien? Así mantienes tu buen récord y los beneficios de cliente AVANZA.','21 nov 12:47 · Agente IA'],['in','El 28 sin falta','21 nov 13:05'],['out','Listo, anoté tu compromiso para el 28 de noviembre.','21 nov 13:05 · Agente IA'],['sys','28 nov · promesa incumplida · 2 llamadas IA sin respuesta · escalado a persona']]};
+const convFor=l=>CONV[l.id]||(CONV[l.id]=[['out',`Hola ${l.name.split(' ')[0]}, te saluda AVANZA. Tu cuota de ${$(l.cuota)} venció hace ${l.late} día${l.late>1?'s':''}. ¿Te comparto los datos para pagar hoy?`,'Hoy 09:00 · Agente IA'],...(l.late>3?[['in','Sí, pago el viernes','Hoy 10:12'],['out','Perfecto, anoto tu compromiso. Te recuerdo ese día.','Hoy 10:12 · Agente IA']]:[['sys','Mensaje leído · sin respuesta aún']])]);
+const INVS=[
+ {id:'INV-0001',name:'Institucional A',via:'Holding Panamá',amt:400000,sp:[50,25,25],opt:'Solo intereses + capital al final',bal:400000},
+ {id:'INV-0002',name:'Institucional B',via:'Holding Panamá',amt:250000,sp:[60,20,20],opt:'Capitalizable',bal:253594},
+ {id:'INV-0147',name:'Roberto Castro',via:'P2P · Miami',amt:1000,sp:[60,0,40],opt:'Mensual: solo intereses',bal:1000},
+ {id:'INV-0213',name:'Ana Lucía Morales',via:'P2P · San Salvador',amt:1000,sp:[100,0,0],opt:'Mensual: capital + intereses',bal:958},
+ {id:'INV-0288',name:'Patricia Molina',via:'P2P · Miami',amt:5000,sp:[0,50,50],opt:'Capitalizable',bal:5119},
+ {id:'INV-0301',name:'Eduardo Salazar',via:'P2P · Houston',amt:2500,sp:[0,100,0],opt:'Mensual: solo intereses',bal:2500},
+ {id:'INV-0322',name:'Claudia Herrera',via:'P2P · San Salvador',amt:3000,sp:[34,33,33],opt:'Mensual: capital + intereses',bal:2874}
+];
+const invInt=i=>i.sp.reduce((s,p,k)=>s+i.amt*p/100*TIERS[k].rate/12,0);
+const MOVS=[
+ {t:'10:14',d:'ABONO TRF 7845-1290 HERNANDEZ',a:62.50,m:'Cuota 6 · AV-0418',c:99,s:'ok'},
+ {t:'10:02',d:'DEP INV MOLINA P',a:5000,m:'INV-0288 · 50% Nivel 2, 50% Nivel 3',c:96,s:'ok'},
+ {t:'09:47',d:'CARGO TRF MOTO EXPRESS SA',a:-9640,m:'Pago quincenal a dealer · 5 créditos',c:99,s:'ok'},
+ {t:'09:31',d:'PAGO AGENTE 0012 REF 0391',a:63.00,m:'¿Cuota AV-0391? Sobran $0.50',c:71,s:'exc',fix:'Aplicar $62.50 a AV-0391 y dejar $0.50 como saldo a favor del cliente.'},
+ {t:'09:05',d:'ABONO TRF SIN REFERENCIA',a:110.40,m:'Sin cruce automático',c:0,s:'exc',fix:'Coincide con dos cuotas de $55.20 de Karen Guevara (AV-0377). Confirmar por WhatsApp antes de aplicar.',ask:true},
+ {t:'08:52',d:'DEP INV SALAZAR E',a:2500,m:'INV-0301 · 100% Nivel 2',c:97,s:'ok'},
+ {t:'08:40',d:'COMISION MANEJO CUENTA',a:-12,m:'Gasto bancario',c:98,s:'ok'},
+ {t:'08:15',d:'ABONO TRF 7555-9012',a:62.50,m:'Cuota 12 · AV-0355',c:99,s:'ok'}
+];
+const PNL=[['Intereses ordinarios',36700,38000],['Comisiones administrativas',4100,4000],['Total ingresos',40800,42000,1],['Rendimientos a inversionistas',-7500,-7500],['Provisión por incobrabilidad',-5200,-4000],['Comisiones a dealers',-2100,-2200],['Gastos operativos',-16800,-17000],['Utilidad antes de impuestos',9200,11300,1]];
+const BAL=[['Bancos',314000],['Cartera de créditos',800000],['(−) Provisión por incobrabilidad',-48000],['Motos recuperadas',9500],['Otros activos',14500],['Total activos',1090000,1],['Obligaciones con inversionistas',1000000],['Por pagar a dealers y otros',22000],['Total pasivos',1022000,1],['Patrimonio',68000,1]];
+const CF=[['Cobros esperados',[92000,95000,98000]],['Desembolsos planeados',[-60000,-70000,-70000]],['Rendimientos a inversionistas',[-7500,-7500,-7500]],['Dealers, nómina y gastos',[-18900,-19000,-19200]],['Flujo neto del mes',[5600,-1500,1300],1],['Saldo final de bancos',[319600,318100,319400],1]];
+const TB=[['1101','Bancos · cuenta operativa',412300,312400],['1102','Bancos · cuenta inversionistas',1006000,791900],['1201','Cartera de créditos',1012000,212000],['1209','Provisión por incobrabilidad',0,48000],['1301','Motos recuperadas',9500,0],['1401','Otros activos',14500,0],['2101','Obligaciones con inversionistas',0,1000000],['2201','Por pagar a dealers',96000,118000],['3101','Capital social',0,50000],['3201','Utilidades acumuladas',0,8800],['4101','Intereses ordinarios',0,36700],['4102','Comisiones administrativas',0,4100],['5101','Rendimientos a inversionistas',7500,0],['5201','Gasto por provisión',5200,0],['5301','Gastos operativos',16800,0],['5302','Comisiones a dealers',2100,0]];
+
+/* ================= STATE ================= */
+const S={user:null,mod:'fin',view:'tablero',sel:{},filter:{motor:'todas',inv:-1,exp:''},rep:'pnl',modal:null,log:[],calls:[{tier:1,amt:25000,date:'15 dic 2026',st:'Abierto'}],alloc:[['AV-0417','Romero',3,1820,1,'2 dic'],['AV-0415','Castillo',1,1500,0,'1 dic'],['AV-0412','Ventura',4,1350,2,'1 dic'],['AV-0409','Orellana',2,1900,0,'30 nov']],applied:{}};
+APPS.forEach(a=>a.ev=evaluate(a));
+const U=()=>USERS.find(u=>u.id===S.user);
+const can=(m,v)=>{const u=U();return !!(u&&u.ent[m]&&(!v||u.ent[m].includes(v)))};
+const app=document.getElementById('app');
+let tT;function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;clearTimeout(tT);tT=setTimeout(()=>t.remove(),3200)}
+const logIt=(what,why)=>S.log.unshift([now(),U().name,what,why]);
+const tag=(k,t)=>`<span class="tag t-${k}">${esc(t)}</span>`;
+const bar=(w,c)=>`<div class="tr"><i style="width:${Math.min(100,w)}%;background:${c}"></i></div>`;
+const kpi=(l,v,t)=>`<div class="card"><div class="kl">${esc(l)}</div><div class="kv">${v}</div>${t||''}</div>`;
+const evTag=a=>{const e=a.ev,s=a.st;if(s==='aprobada')return tag('g','Aprobada · notificada');if(s==='rechazada')return tag('n','Rechazada');if(s==='analista')return tag('b','En revisión del analista');if(s==='prima')return tag('b','Esperando más prima');return e.kind==='ok'?tag('g','Aprobada automática · Plan '+e.plan):e.kind==='exc'?tag('a','Excepción'):e.kind==='hold'?tag('r','En espera · fondo '+TIERS[PLANS[e.plan-1].tier].n):e.kind==='prima'?tag('b','Requiere más prima'):tag('n','No cumple requisito mínimo')};
+
+/* ================= VIEWS ================= */
+const V={};
+V.login=()=>`<div style="max-width:980px;margin:0 auto;padding:48px 20px;display:flex;flex-direction:column;gap:22px">
+<div class="logo" style="color:var(--ink)"><i style="color:#fff">A</i>AVANZA Core</div>
+<div><h1 style="font-size:36px">¿Quién entra?</h1><p class="sub" style="font-size:16px;max-width:640px">Cada persona ve solo los módulos y pantallas que le dan sus permisos. Elige un usuario de prueba para ver cómo cambia el sistema.</p></div>
+<div class="grid g2">${USERS.map(u=>`<button class="pick" data-act="login" data-arg="${u.id}"><b style="font:600 19px 'Space Grotesk'">${esc(u.name)}</b><span style="color:var(--soft);font-size:14px">${esc(u.role)}</span>
+<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${Object.keys(MOD).map(m=>u.ent[m]?tag(m==='fin'?'g':'b',MOD[m].name+' · '+u.ent[m].length+' pantallas'):tag('n','Sin '+MOD[m].name)).join('')}</div>
+${u.canExc?'<span class="note">Puede aprobar excepciones de crédito</span>':''}</button>`).join('')}</div>
+<p class="note">Prototipo con datos ilustrativos. En producción el acceso va con usuario, contraseña y segundo factor.</p></div>`;
+
+V.tablero=()=>{const appr=APPS.filter(a=>a.st==='aprobada'||(!a.st&&a.ev.kind==='ok')).length;return `<div class="hd"><div><h1>Tablero de cartera</h1><p class="sub">Corte al 2 de diciembre de 2026 · datos ilustrativos</p></div></div>
+<div class="grid g4">${kpi('Cartera vigente','$800 K',tag('g','+3.1% vs. mes anterior'))}${kpi('Mora mayor a 30 días (PAR 30)','6.4%',tag('a','Sobre el umbral de 5%'))}${kpi('Créditos activos','442',tag('n','Saldo promedio $1,810'))}${kpi('Solicitudes de hoy',APPS.length,tag('b',appr+' aprobadas sin intervención'))}</div>
+<div class="grid g3">
+<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Mora por tramo</h2><span class="note">Cartera al día: 89.2%</span>${[['1–15 días',2.6,'#E0A63A'],['16–30 días',1.8,'#D9822B'],['31–60 días',3.1,'#C2602A'],['61–90 días',1.8,'#A8432A'],['Más de 90',1.5,'#8A2A22']].map(([l,v,c])=>`<div class="br"><span>${l}</span>${bar(v/3.5*100,c)}<b class="r">${v}%</b></div>`).join('')}</section>
+<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>PAR 30 por plan</h2><span class="note">Barra = peso del plan en la cartera</span>${[[1,24,2.1],[2,35,4.9],[3,26,8.3],[4,15,11.6]].map(([p,w,v])=>`<div class="br"><span>Plan ${p}</span>${bar(w/35*100,['var(--t1)','var(--t1)','var(--t2)','var(--t3)'][p-1])}<b class="r">${v}%</b></div>`).join('')}</section>
+<section class="card" style="display:flex;flex-direction:column;gap:10px"><h2>Disponible para prestar</h2><span class="note">Fondos P2P por nivel</span>${TIERS.map(t=>`<div class="kr"><span>${t.n} · ${t.plans}</span><b style="${t.tot-t.dep<25000?'color:var(--rd)':''}">${$0(t.tot-t.dep)}</b></div>`).join('')}${can('fin','fondos')?'<button class="btn gh" data-act="nav" data-arg="fondos">Ver fondos</button>':''}</section>
+</div>
+<section class="card" style="display:flex;flex-direction:column;gap:12px"><div class="hd"><h2>Alertas tempranas y decisiones sugeridas por la IA</h2><span class="note">Toda decisión queda registrada: quién, cuándo y por qué</span></div>
+<div class="grid g3">${[['p4','Endurecer aprobaciones del Plan 4','PAR 30 del Plan 4 pasó 10%. La política pide subir la prima mínima un escalón.'],['mc','Limitar al dealer Moto Centro','Su mora 30+ es 1.8 veces el promedio. Sugerencia: máximo 15 créditos al mes.'],['n2','Abrir capital call en Nivel 2','El fondo del Plan 3 se agota en ~2 semanas al ritmo actual.']].map(([k,t,d])=>`<div style="border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px"><b>${t}</b><span style="font-size:13px;color:var(--soft)">${d}</span><div style="display:flex;gap:8px;margin-top:auto">${S.applied[k]?tag('g','Aplicada '+S.applied[k]):`<button class="btn" data-act="applyalert" data-arg="${k}" ${U().canExc?'':'disabled title="Requiere permiso de supervisión"'}>Aplicar</button>`}</div></div>`).join('')}</div></section>
+<section class="card"><h2 style="margin-bottom:8px">Registro de decisiones de hoy</h2>${S.log.length?`<div class="scroll"><table><thead><tr><th>Hora</th><th>Quién</th><th>Decisión</th><th>Motivo</th></tr></thead><tbody>${S.log.map(r=>`<tr>${r.map(c=>`<td style="white-space:normal">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">Aún no hay decisiones en esta sesión. Aprueba una solicitud en el motor o aplica una alerta.</p>'}</section>`};
+
+V.cola=()=>{const f=S.filter.motor;const list=APPS.filter(a=>f==='todas'||(f==='exc'&&!a.st&&a.ev.kind==='exc')||(f==='fondo'&&!a.st&&a.ev.kind==='hold'));const a=APPS.find(x=>x.id===(S.sel.motor||'AV-0418'));const e=a.ev,p=e.plan?PLANS[e.plan-1]:null;const u=U();
+const actions=a.st?`<span class="note">Decisión tomada${a.by?' por '+esc(a.by):''}.</span>`:e.kind==='ok'?`<button class="btn" data-act="approve">Confirmar y notificar por WhatsApp</button><button class="btn gh" data-act="toanalyst">Enviar a analista</button>`:e.kind==='exc'?(u.canExc?`<button class="btn" data-act="approve">Aprobar excepción</button><button class="btn gh" data-act="askprima">Pedir más prima</button><button class="btn gh" data-act="reject">Rechazar</button>`:`<button class="btn" data-act="tosup">Enviar a la Supervisora</button><button class="btn gh" data-act="askprima">Pedir más prima</button>`):e.kind==='hold'?(can('fin','fondos')?`<button class="btn" data-act="nav" data-arg="fondos">Ver fondo y capital call</button>`:'<span class="note">Se aprobará en cuanto el fondo tenga disponible.</span>'):e.kind==='prima'?`<button class="btn" data-act="askprima">Pedir prima de ${$0(e.extra)} más</button>`:`<button class="btn gh" data-act="reject">Confirmar rechazo y notificar</button>`;
+return `<div class="hd"><div><h2>Solicitudes que llegaron hoy de la Dealer Intake Tool</h2></div><div style="display:flex;gap:6px;flex-wrap:wrap">${tag('g',APPS.filter(x=>x.st||x.ev.kind!=='exc').length+' decididas')}${tag('a',APPS.filter(x=>!x.st&&x.ev.kind==='exc').length+' en excepción')}${tag('n','Tiempo medio 1 h 05 min')}</div></div>
+<div class="split"><section class="lst"><div style="display:flex;gap:6px;flex-wrap:wrap">${[['todas','Todas'],['exc','Excepciones'],['fondo','Sin fondo']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="fmotor" data-arg="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+${list.map(x=>`<button class="qi ${x.id===a.id?'on':''}" data-act="selapp" data-arg="${x.id}"><span style="display:flex;justify-content:space-between;gap:8px"><b>${esc(x.name)}</b><span class="note">${x.t}</span></span><span style="font-size:13px;color:var(--soft)">${esc(x.moto)} · ${$0(x.amt)} · ${esc(x.dealer)}</span>${evTag(x)}</button>`).join('')||'<p class="note">Nada en este filtro.</p>'}</section>
+<section style="flex:999 1 520px;display:flex;flex-direction:column;gap:14px">
+<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:center"><div><h2 style="font-size:22px">${esc(a.name)}</h2><span style="font-size:14px;color:var(--soft)">${a.id} · DUI ${a.dui} · ${esc(a.city)} · ingreso neto ${$0(a.inc)}/mes · ${a.emp} meses en su empleo · vendedor ${esc(a.vend)}</span></div>
+<div style="background:${e.kind==='ok'||a.st==='aprobada'?'var(--g)':e.kind==='rechazo'||a.st==='rechazada'?'#5B6862':'#9A5B00'};color:#fff;border-radius:12px;padding:10px 14px"><div style="font-size:12px;opacity:.85">Decisión del agente</div><b style="font:700 19px 'Space Grotesk'">${a.st==='aprobada'?'Aprobada · Plan '+e.plan:a.st==='rechazada'?'Rechazada':e.kind==='ok'?'Aprobada · Plan '+e.plan:e.kind==='exc'?'Excepción · Plan '+e.plan:e.kind==='hold'?'En espera de fondo':e.kind==='prima'?'Subir prima':'No cumple mínimo'}</b></div></div>
+${e.reason?`<div class="card" style="background:${e.kind==='rechazo'?'#F4F6F3':'var(--ams)'};border-color:#EAD9AE;font-size:14px">${esc(e.reason)}</div>`:''}
+<div class="grid g2"><div class="card" style="display:flex;flex-direction:column;gap:8px"><h2>Escalera de planes</h2><span class="note">Se evalúa cada plan con sus condiciones, de arriba hacia abajo</span>
+${e.ladder.map(([q,t,k])=>`<div class="lad" style="${k==='ok'?'background:var(--gs);font-weight:600':k==='a'?'background:var(--ams)':''}"><span>Plan ${q.n} · TME ${pct(q.tme)}</span><span style="text-align:right;color:${k==='x'?'var(--rd)':k==='ok'?'var(--gd)':k==='a'?'var(--am)':'var(--mute)'}">${esc(t)}</span></div>`).join('')}</div>
+<div class="card" style="display:flex;flex-direction:column;gap:4px"><h2>Equifax · vía API</h2>${a.eq?`<div style="display:flex;align-items:baseline;gap:10px;margin:6px 0"><span style="font:700 42px/1 'Space Grotesk'">${a.eq.score}</span><span style="color:var(--soft)">score · ${esc(a.eq.seg)}</span></div><div class="kr"><span>Créditos activos</span><b>${esc(a.eq.act)}</b></div><div class="kr"><span>Atrasos 24 meses</span><b>${esc(a.eq.late)}</b></div><div class="kr"><span>Consultas 6 meses</span><b>${a.eq.q}</b></div><div class="kr"><span>Mínimo de historial (560)</span><b style="color:${a.eq.score>=560?'var(--gd)':'var(--rd)'}">${a.eq.score>=560?'Cumple':'No cumple'}</b></div>`:`<p style="margin:6px 0;font-size:14px">Sin expediente en Equifax.</p><div class="kr"><span>Pago alternativo</span><b>${esc(a.alt)}</b></div>`}</div></div>
+${p&&e.cuota?`<div class="card"><h2 style="margin-bottom:6px">Factores del Plan ${p.n}</h2><div class="scroll"><table><thead><tr><th>Factor</th><th>Dato del cliente</th><th>Regla</th><th>Resultado</th></tr></thead><tbody>
+<tr><td>F1 (score Equifax)</td><td>${a.eq?a.eq.score:'Sin historial'}</td><td>≥ ${p.min}</td><td>${a.eq?(a.eq.score>=p.min?tag('g','Cumple'):tag('r','No cumple')):tag('a','Ruta B')}</td></tr>
+<tr><td>F2 (relación cuota / ingreso)</td><td>${pct(e.ratio)} · ${$(e.cuota*2)} de ${$0(a.inc)}</td><td>≤ 30%${p.n<=2?' (40% con Supervisora)':''}</td><td>${e.ratio<=.30?tag('g','Cumple'):tag('a','Excepción')}</td></tr>
+<tr><td>F3 (estabilidad laboral)</td><td>${a.emp} meses</td><td>≥ 6 meses</td><td>${a.emp>=6?tag('g','Cumple'):tag('r','No cumple')}</td></tr>
+<tr><td>F4 (prima)</td><td>${pct((a.price-a.amt)/a.price,0)} · ${$0(a.price-a.amt)}</td><td>≥ 15%</td><td>${(a.price-a.amt)/a.price>=.15?tag('g','Cumple'):tag('a','Baja')}</td></tr>
+</tbody></table></div><p class="note" style="margin:8px 0 0">Cuota quincenal ${$(e.cuota)} · ${a.meses*2} cuotas · ${esc(a.moto)} ${$0(a.price)}</p></div>`:''}
+<div class="card" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between"><span style="font-size:14px;color:var(--soft)">${a.st==='aprobada'?'Aviso enviado al cliente por WhatsApp y a la Dealer Intake Tool · '+esc(a.at):'La decisión se envía por WhatsApp al cliente y a la Dealer Intake Tool.'}</span><div style="display:flex;gap:8px;flex-wrap:wrap">${actions}</div></div>
+</section></div>`};
+
+const dueDate=(l,k)=>{const nd=l.late?new Date(2026,11,2-l.late):new Date(2026,11,15);const d=new Date(nd);d.setDate(nd.getDate()-15*(l.paid+1-k));return d};
+function bitacora(l){const rows=[];for(let k=1;k<=l.paid+1;k++){const d=dueDate(l,k);const due=d.toLocaleDateString('es-SV',{day:'numeric',month:'short'});const late=l.hist[k]||0;const pending=k===l.paid+1;rows.push([k,due,pending?(l.late?`${l.late} días`:'—'):(late?late+' días':'0 días'),pending?(l.late?'Vencida':'Pendiente'):'Pagada',late,pending])}return rows.reverse()}
+V.expedientes=()=>{const q=S.filter.exp.toLowerCase();const list=LOANS.filter(l=>!q||(l.name+l.id).toLowerCase().includes(q));const l=LOANS.find(x=>x.id===(S.sel.exp||'AV-0418'));return `<div class="hd"><div><h1>Expedientes</h1><p class="sub">Documentos, bitácora de pagos y gestiones de cada cliente</p></div><input class="inp" id="expq" type="search" aria-label="Buscar cliente" placeholder="Buscar por nombre o crédito" value="${esc(S.filter.exp)}" style="width:300px;max-width:100%"></div>
+<div class="split"><section class="lst">${list.map(x=>`<button class="qi ${x.id===l.id?'on':''}" data-act="selexp" data-arg="${x.id}"><span style="display:flex;justify-content:space-between"><b>${esc(x.name)}</b><span class="note">${x.id}</span></span><span style="font-size:13px;color:var(--soft)">Plan ${x.plan} · saldo ${$(x.saldo)}</span>${x.late?tag(x.late>30?'r':'a',x.late+(x.late===1?' día de atraso':' días de atraso')):tag('g','Al día')}</button>`).join('')||'<p class="note">Sin resultados.</p>'}</section>
+<section style="flex:999 1 520px;display:flex;flex-direction:column;gap:14px">
+<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center"><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:22px">${esc(l.name)}</h2>${l.late?tag(l.late>30?'r':'a',l.late+(l.late===1?' día de atraso':' días de atraso')):tag('g','Al día')}</div><span style="font-size:14px;color:var(--soft)">${l.id} · ${esc(l.moto)} · Plan ${l.plan} · ${esc(l.dealer)} · WhatsApp ${l.tel}</span></div>
+<div class="grid g4" style="gap:22px">${[['Saldo',$(l.saldo)],['Cuota quincenal',$(l.cuota)],['Pagadas',l.paid+' de '+l.of],['Fondo',TIERS[PLANS[l.plan-1].tier].n]].map(([k,v])=>`<div><div class="note">${k}</div><b style="font:700 19px 'Space Grotesk'">${v}</b></div>`).join('')}</div></div>
+<div class="split"><div class="card" style="flex:1 1 260px;max-width:340px"><h2 style="margin-bottom:6px">Documentos</h2>${[['DUI frente y reverso','OCR 98%'],['Comprobante de domicilio','OCR 95%'],['Comprobante de ingresos','OCR 97%'],['Autorización Equifax','Firma digital'],['Contrato con reserva de dominio','Firma digital'],['Tabla de pagos','Firma digital'],['Pagaré escaneado','Recibido'],['Pagaré original','En bóveda']].map(([d,s])=>`<div class="kr"><span>${d}</span>${tag(s.startsWith('OCR')||s.startsWith('Rec')||s.startsWith('En')?'g':'n',s)}</div>`).join('')}</div>
+<div class="card" style="flex:999 1 360px"><h2 style="margin-bottom:6px">Bitácora de pagos</h2><div class="scroll"><table><thead><tr><th>Cuota</th><th>Vence</th><th class="r">Monto</th><th>Atraso</th><th>Estado</th></tr></thead><tbody>${bitacora(l).slice(0,8).map(([k,d,at,st,late,pend])=>`<tr><td>${k}</td><td>${d}</td><td class="r">${$(l.cuota)}</td><td style="${late||pend&&l.late?'color:var(--am);font-weight:600':''}">${at}</td><td>${st==='Pagada'?tag('g',st):st==='Vencida'?tag('r',st):tag('n',st)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Sin recargos por mora. Un atraso afecta el récord del cliente y sus beneficios.</p></div></div>
+<div class="card" style="display:flex;flex-direction:column;gap:6px"><div class="hd"><h2>Gestiones</h2>${can('fin','cobranza')&&l.late?`<button class="btn gh" data-act="gocob" data-arg="${l.id}">Abrir en Cobranza IA</button>`:''}</div>${(l.late?convFor(l):[['out','Recordatorio de cuota enviado por WhatsApp. Leído.','hace 2 días · Agente IA']]).filter(m=>m[0]!=='in').slice(-3).map(m=>`<div class="kr"><span>${esc(m[2]||'')}</span><b style="font-weight:500;text-align:right;white-space:normal;max-width:70%">${esc(m[1])}</b></div>`).join('')}</div>
+</section></div>`};
+
+V.cobranza=()=>{const q=LOANS.filter(l=>l.late>0).sort((a,b)=>b.late-a.late);const l=LOANS.find(x=>x.id===(S.sel.cob||'AV-0391'));const c=convFor(l);return `<div class="hd"><div><h1>Cobranza IA</h1><p class="sub">Agentes por API de WhatsApp Business y llamada · contacto de 8:00 a 19:00 · sin recargos por mora</p></div>${tag('g','Agentes activos')}</div>
+<div class="grid g5">${kpi('Cuotas vencidas hoy','64')}${kpi('Contactadas por IA','58')}${kpi('Promesas de pago',31+LOANS.filter(x=>x.newProm).length)}${kpi('Promesas cumplidas · 30 d','78%')}${kpi('Escaladas a persona','<span style="color:var(--rd)">'+q.filter(x=>x.late>10&&!x.owner).length+'</span>')}</div>
+<div class="split"><section class="lst"><b style="font-size:14px">Cola de hoy</b>${q.map(x=>`<button class="qi ${x.id===l.id?'on':''}" data-act="selcob" data-arg="${x.id}"><span style="display:flex;justify-content:space-between"><b>${esc(x.name)}</b><span style="font-weight:600;color:${x.late>10?'var(--rd)':'var(--am)'}">${x.late} días</span></span><span style="font-size:13px;color:var(--soft)">${$(x.cuota)} · Plan ${x.plan} · ${x.owner?'Tomado por '+esc(x.owner):x.late>10?'Escalado a persona':x.prom?'Promesa '+esc(x.prom):'Agente IA'}</span></button>`).join('')}</section>
+<section class="card" style="flex:999 1 400px;display:flex;flex-direction:column;gap:10px;background:#EEF2EE;min-height:480px">
+<div style="display:flex;justify-content:space-between;gap:10px;align-items:center;background:#fff;margin:-16px -16px 4px;padding:12px 16px;border-radius:14px 14px 0 0;border-bottom:1px solid var(--line)"><div><b>${esc(l.name)} · WhatsApp</b><div class="note">${l.tel} · ${l.id} · ${l.owner?'Atiende '+esc(l.owner):'Atiende el agente IA'}</div></div>${l.late>10&&!l.owner?tag('r','Requiere persona'):l.owner?tag('b','Con persona'):tag('g','Agente IA')}</div>
+<div id="chat" style="display:flex;flex-direction:column;gap:8px;flex:1">${c.map(([k,t,ts])=>k==='sys'?`<div class="sys">${esc(t)}</div>`:`<div class="msg ${k}">${esc(t)}<span class="ts">${esc(ts||'')}</span></div>`).join('')}</div>
+<form id="send" style="display:flex;gap:8px"><input class="inp" id="msg" aria-label="Escribir mensaje" placeholder="${l.owner?'Escribe como '+esc(l.owner.split(' ')[0])+'…':'Toma el caso para escribir como persona'}" style="flex:1" ${l.owner?'':'disabled'}><button class="btn" type="submit" ${l.owner?'':'disabled'}>Enviar</button></form></section>
+<section style="flex:1 1 240px;max-width:300px;display:flex;flex-direction:column;gap:12px"><div class="card" style="display:flex;flex-direction:column;gap:6px"><b>Qué hizo el agente</b><span style="font-size:13px;color:var(--soft)">${c.filter(m=>m[0]==='out').length} mensajes${l.late>10?' · 2 llamadas IA sin respuesta':''}${l.prom?' · promesa: '+esc(l.prom):''}</span><b style="margin-top:6px">${l.late>10?'Por qué escaló':'Siguiente paso del agente'}</b><span style="font-size:13px;color:var(--soft)">${l.late>10?'Promesa incumplida y más de 10 días de atraso. La regla pide que una persona tome el caso.':'Recordatorio mañana 9:00 y llamada IA si no hay respuesta en 24 h.'}</span></div>
+<div class="card" style="display:flex;flex-direction:column;gap:8px">${l.owner?tag('b','Tomado por '+l.owner):`<button class="btn" data-act="take">Tomar el caso</button>`}<button class="btn gh" data-act="promise">Registrar promesa</button>${can('fin','expedientes')?`<button class="btn gh" data-act="goexp" data-arg="${l.id}">Abrir expediente</button>`:''}</div></section></div>`};
+
+V.fondos=()=>`<div class="hd"><div><h1>Fondos por nivel de riesgo</h1><p class="sub">Cada crédito sale del fondo de su plan y se reparte a prorrata entre los inversionistas de ese fondo</p></div><span class="note">Comprometido $1,000,000 · datos ilustrativos</span></div>
+<div class="grid g3">${TIERS.map((t,i)=>`<section class="card" style="display:flex;flex-direction:column;gap:8px;border-top:5px solid ${t.c}"><div style="display:flex;justify-content:space-between;gap:8px"><h2>${t.n}</h2>${tag(['g','a','r'][i],t.plans+' · '+t.risk)}</div><b style="font:700 32px/1 'Space Grotesk'">${$0(t.tot)}</b>${bar(t.dep/t.tot*100,t.c)}<div class="kr"><span>Colocado</span><b>${$0(t.dep)}</b></div><div class="kr"><span>Disponible</span><b style="${t.tot-t.dep<25000?'color:var(--rd)':''}">${$0(t.tot-t.dep)}</b></div><div class="kr"><span>Recuperado este mes</span><b>${$0(t.rep)}</b></div><div class="kr"><span>Inversionistas · créditos</span><b>${t.inv} · ${t.loans}</b></div><div class="kr"><span>Tasa al inversionista</span><b>${pct(t.rate,0)}</b></div></section>`).join('')}</div>
+<div class="split"><section class="card" style="flex:999 1 520px"><div class="hd" style="margin-bottom:6px"><h2>Asignaciones recientes</h2><span class="note">Crédito → fondo → inversionistas a prorrata</span></div><div class="scroll"><table><thead><tr><th>Crédito</th><th>Plan</th><th class="r">Monto</th><th>Fondo</th><th class="r">Inversionistas</th><th class="r">Por cada $1,000 invertido</th><th>Fecha</th></tr></thead><tbody>${S.alloc.map(([id,n,p,m,ti,d])=>`<tr><td>${id} · ${esc(n)}</td><td>Plan ${p}</td><td class="r">${$0(m)}</td><td>${TIERS[ti].n}</td><td class="r">${TIERS[ti].inv}</td><td class="r">${$(m*1000/TIERS[ti].tot)}</td><td>${d}</td></tr>`).join('')}</tbody></table></div></section>
+<section class="card" style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:8px"><h2>En espera de fondo</h2><span class="note">El motor retiene un crédito si su fondo no alcanza</span>${APPS.filter(a=>!a.st&&a.ev.kind==='hold').map(a=>`<div class="kr"><span>${a.id} · ${esc(a.name.split(' ').slice(-2).join(' '))} · Plan ${a.ev.plan}</span><b>${$0(a.amt)}</b></div>`).join('')||'<p class="note">Nada en espera.</p>'}
+<h2 style="margin-top:8px">Capital calls</h2>${S.calls.map(c=>`<div class="kr"><span>${TIERS[c.tier].n} · ${esc(c.date)}</span><b>${$0(c.amt)} · ${esc(c.st)}</b></div>`).join('')}<button class="btn" data-act="newcall" ${U().canExc?'':'disabled title="Requiere permiso de supervisión"'}>Preparar capital call</button></section></div>`;
+
+V.reportes=()=>{const r=S.rep;const vr=(a,b)=>{const v=a/b-1;return b===a?'0.0%':(v>0?'+':'−')+Math.abs(v*100).toFixed(1)+'%'};const good=(n,a,b)=>a>=b?(n.startsWith('Total')||n.startsWith('Inter')||n.startsWith('Com')&&a>0||n.startsWith('Util')):false;
+const body=r==='pnl'?`<table><thead><tr><th>Cuenta</th><th class="r">Real</th><th class="r">Presupuesto</th><th class="r">Var.</th></tr></thead><tbody>${PNL.map(([n,a,b,t])=>`<tr style="${t?'font-weight:700':''}"><td style="${t?'border-top:1.5px solid var(--ink)':''}">${n}</td><td class="r" style="${t?'border-top:1.5px solid var(--ink)':''}">${a<0?'('+n0(-a)+')':n0(a)}</td><td class="r" style="${t?'border-top:1.5px solid var(--ink)':''}">${b<0?'('+n0(-b)+')':n0(b)}</td><td class="r" style="${t?'border-top:1.5px solid var(--ink);':''}color:${Math.abs(a)===Math.abs(b)?'inherit':(a>b)?'#0A6B4E':'var(--rd)'}">${vr(Math.abs(a),Math.abs(b))}</td></tr>`).join('')}</tbody></table>`
+:r==='bal'?`<table><thead><tr><th>Cuenta</th><th class="r">30 nov 2026</th></tr></thead><tbody>${BAL.map(([n,a,t])=>`<tr style="${t?'font-weight:700':''}"><td style="${t?'border-top:1.5px solid var(--ink)':''}">${n}</td><td class="r" style="${t?'border-top:1.5px solid var(--ink)':''}">${a<0?'('+n0(-a)+')':n0(a)}</td></tr>`).join('')}</tbody></table>`
+:r==='cf'?`<table><thead><tr><th>Concepto</th><th class="r">Dic 2026</th><th class="r">Ene 2027</th><th class="r">Feb 2027</th></tr></thead><tbody>${CF.map(([n,v,t])=>`<tr style="${t?'font-weight:700':''}"><td style="${t?'border-top:1.5px solid var(--ink)':''}">${n}</td>${v.map(a=>`<td class="r" style="${t?'border-top:1.5px solid var(--ink);':''}${a<0&&t?'color:var(--rd)':''}">${a<0?'('+n0(-a)+')':n0(a)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
+:`<table><thead><tr><th>Código</th><th>Cuenta</th><th class="r">Débitos</th><th class="r">Créditos</th><th class="r">Saldo</th></tr></thead><tbody>${TB.map(([c,n,d,k])=>`<tr><td>${c}</td><td>${n}</td><td class="r">${d?n0(d):'—'}</td><td class="r">${k?n0(k):'—'}</td><td class="r">${n0(Math.abs(d-k))} ${d>=k?'Db':'Cr'}</td></tr>`).join('')}<tr style="font-weight:700"><td></td><td style="border-top:1.5px solid var(--ink)">Totales</td><td class="r" style="border-top:1.5px solid var(--ink)">${n0(TB.reduce((s,x)=>s+x[2],0))}</td><td class="r" style="border-top:1.5px solid var(--ink)">${n0(TB.reduce((s,x)=>s+x[3],0))}</td><td style="border-top:1.5px solid var(--ink)"></td></tr></tbody></table>`;
+return `<div class="hd"><div><h1>Reportes financieros</h1><p class="sub">Noviembre 2026 · AVANZA, S.A. de C.V. · dólares · fuente: libro mayor (Fineract) · datos ilustrativos</p></div><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">${tag('g','Cartera y mayor cuadran · diferencia $0.00')}<button class="btn gh" data-act="export" data-arg="PDF">Exportar PDF</button><button class="btn gh" data-act="export" data-arg="Excel">Exportar Excel</button></div></div>
+<div class="tabs" role="tablist">${[['pnl','Estado de resultados'],['bal','Balance general'],['cf','Flujo de caja proyectado'],['tb','Balanza de comprobación']].map(([k,l])=>`<button class="chip ${r===k?'on':''}" role="tab" aria-selected="${r===k}" data-act="rep" data-arg="${k}">${l}</button>`).join('')}</div>
+<section class="card"><div class="scroll">${body}</div></section>
+<div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center"><button class="btn gh" data-act="audit">Auditoría pre-cierre con IA</button><span class="note">Revisa partidas sin soporte, saldos inusuales y diferencias cartera–mayor antes de cerrar el mes.</span></div>`};
+
+V.inversionistas=()=>{const f=S.filter.inv;const list=INVS.filter(i=>f<0||i.sp[f]>0);const i=INVS.find(x=>x.id===(S.sel.inv||'INV-0147'));return `<div class="hd"><div><h1>Registro de inversionistas</h1><p class="sub">Cada dólar con dueño, nivel de riesgo y créditos que financia · datos ilustrativos</p></div></div>
+<div class="grid g4">${kpi('Capital comprometido','$1,000,000')}${kpi('Inversionistas','380','<span class="note">2 institucionales · 378 P2P</span>')}<div class="card"><div class="kl">Reparto del capital</div><div style="display:flex;height:12px;border-radius:6px;overflow:hidden;margin:12px 0 6px">${TIERS.map(t=>`<i style="width:${t.tot/10000}%;background:${t.c}"></i>`).join('')}</div><span class="note">Nivel 1 50% · Nivel 2 25% · Nivel 3 25%</span></div>${kpi('Tasa al inversionista','8–10%','<span class="note">8% · 9% · 10% por nivel</span>')}</div>
+<div class="split"><section class="card" style="flex:999 1 560px"><div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px">${[[-1,'Todos'],[0,'Nivel 1'],[1,'Nivel 2'],[2,'Nivel 3']].map(([k,l])=>`<button class="chip ${f===k?'on':''}" data-act="finv" data-arg="${k}" aria-pressed="${f===k}">${l}</button>`).join('')}</div>
+<div class="scroll"><table><thead><tr><th>Inversionista</th><th class="r">Invertido</th><th>Reparto por nivel</th><th>Opción de pago</th><th class="r">Intereses · mes</th><th class="r">Saldo adeudado</th></tr></thead><tbody>${list.map(x=>`<tr class="click ${x.id===i.id?'sel':''}" data-act="selinv" data-arg="${x.id}" tabindex="0"><td><b>${esc(x.name)}</b><div class="note">${x.id} · ${esc(x.via)}</div></td><td class="r">${$0(x.amt)}</td><td><div style="display:flex;width:120px;height:10px;border-radius:5px;overflow:hidden;background:#EEF1EE">${x.sp.map((p,k)=>p?`<i style="width:${p}%;background:${TIERS[k].c}"></i>`:'').join('')}</div><span class="note">${x.sp.map((p,k)=>p?TIERS[k].n.replace('Nivel ','N')+' '+p+'%':'').filter(Boolean).join(' · ')}</span></td><td>${esc(x.opt)}</td><td class="r">${$(invInt(x))}</td><td class="r">${$0(x.bal)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">${list.length} de 380 inversionistas en el prototipo</p></section>
+<section class="card" style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:8px"><h2 style="font-size:20px">${esc(i.name)}</h2><span class="note">${i.id} · ${esc(i.via)}</span>${i.sp.map((p,k)=>p?`<div class="kr" style="background:${['var(--gs)','var(--ams)','var(--rds)'][k]};padding:8px 10px;border-radius:8px;border:0"><span>${TIERS[k].n} · ${p}%</span><b>${$0(i.amt*p/100)}</b></div>`:'').join('')}
+<div class="kr"><span>Créditos que financia</span><b>${n0(i.sp.reduce((s,p,k)=>s+(p?TIERS[k].loans:0),0))}</b></div><div class="kr"><span>Intereses del mes</span><b>${$(invInt(i))}</b></div><div class="kr"><span>Opción de pago</span><b style="text-align:right">${esc(i.opt)}</b></div><div class="kr"><span>Pérdidas asignadas</span><b>$0.00</b></div>
+<b style="margin-top:6px;font-size:14px">Su parte en créditos recientes</b>${S.alloc.slice(0,4).filter(a=>i.sp[a[4]]).map(a=>`<div class="kr"><span>${a[0]} · ${TIERS[a[4]].n}</span><b>${$(a[3]*(i.amt*i.sp[a[4]]/100)/TIERS[a[4]].tot)}</b></div>`).join('')||'<span class="note">Sin créditos recientes en sus niveles.</span>'}</section></div>`};
+
+V.conciliacion=()=>{const ex=MOVS.filter(m=>m.s==='exc');const ok=MOVS.filter(m=>m.s==='ok').length;return `<div class="hd"><div><h1>Conciliación bancaria IA</h1><p class="sub">Los agentes cruzan cada movimiento con cuotas, depósitos de inversionistas y pagos a dealers</p></div><div style="display:flex;gap:6px;flex-wrap:wrap">${tag('n','Cuenta operativa ···4410')}${tag('n','Cuenta inversionistas ···8823')}</div></div>
+<div class="grid g4">${kpi('Movimientos de hoy',MOVS.length+204)}${kpi('Conciliados por IA',ok+195,`<span class="note" style="color:var(--gd);font-weight:600">${pct((ok+195)/(MOVS.length+204))} sin intervención</span>`)}${kpi('Excepciones','<span style="color:#9A4A00">'+ex.length+'</span>')}${kpi('Diferencia banco vs. mayor','$0.00')}</div>
+<div class="split"><section class="card" style="flex:999 1 560px"><h2 style="margin-bottom:6px">Movimientos</h2><div class="scroll"><table><thead><tr><th>Hora</th><th>Descripción del banco</th><th class="r">Monto</th><th>Cruce del agente</th><th class="r">Confianza</th><th>Estado</th></tr></thead><tbody>${MOVS.map(m=>`<tr><td>${m.t}</td><td>${esc(m.d)}</td><td class="r">${$(m.a)}</td><td>${esc(m.m)}</td><td class="r">${m.c?m.c+'%':'—'}</td><td>${m.s==='ok'?tag('g','Conciliado'):m.s==='wait'?tag('b','Esperando cliente'):tag('a','Excepción')}</td></tr>`).join('')}</tbody></table></div></section>
+<section style="flex:1 1 280px;max-width:360px;display:flex;flex-direction:column;gap:10px"><b>Para revisar · ${ex.length}</b>${ex.map(m=>`<div class="card" style="background:#FFF8F1;border-color:#F0C9A8;display:flex;flex-direction:column;gap:8px"><b>${$(m.a)} · ${esc(m.d)}</b><span style="font-size:13px;color:var(--soft)">${esc(m.fix)}</span><div style="display:flex;gap:8px;flex-wrap:wrap">${m.ask?`<button class="btn" data-act="askcli" data-arg="${m.t}">Preguntar al cliente</button>`:`<button class="btn" data-act="acceptmov" data-arg="${m.t}">Aceptar</button>`}<button class="btn gh" data-act="acceptmov" data-arg="${m.t}">${m.ask?'Aplicar igual':'Cambiar'}</button></div></div>`).join('')||'<div class="card" style="background:var(--gs);border-color:#BFE3D5;color:var(--gd)">Todo conciliado. Cada cruce generó su partida en el mayor.</div>'}<span class="note">Cada cruce actualiza el libro mayor y la bitácora del cliente o el registro del inversionista.</span></section></div>`};
+
+const ACT_ADD={};
+/* ================= MOTOR DE DECISIÓN (réplica de la estructura del motor en Vercel) ================= */
+const PRM={minInc:408,payLim:.30,supLim:.40,histMin:20,legalMax:5000,minAmt:1000,usura:'Tasa máxima vigente (BCR)',iva:.13,adjOn:true,adj:.20,launch:true,edadMin:18,edadMax:65,cut:[75,60,50,40],floor:[.10,.15,.20,.25],rate:[40.18,48.85,58.23,64.60],terms:[12,18,24,36,48],ref:36,coll:[70,60,50,40,30]};
+const TMEof=k=>Math.round(PRM.rate[k]*(1+PRM.iva)*100)/100;
+const PROFILES=[['PF-01','Asalariado formal'],['PF-02','Comerciante independiente'],['PF-03','Trabajador independiente'],['PF-04','Receptor de remesas'],['PJ-01','Empresas (sin reglas de puntaje)']];
+const SEGS=['Sin datos','No bancarizada','Clean EQ0','Clean GT0','Dirty'];
+const EVID=['Completa','Incompleta o informal','Inexistente'];
+const PRESETS={
+ 'Asalariado limpio':{perfil:'PF-01',edad:31,emp:36,inc:640,ev:'Completa',seg:'Clean GT0',score:712,a1:4,a2:4,a3:2,b1:0,b2:0,d1:4,d2:3,d3:2,d4:1,call:true,docs:true,neg:false,precio:2450,prima:18,name:'Gabriela Beatriz Ventura'},
+ 'Sin historial · Ruta B':{perfil:'PF-03',edad:27,emp:14,inc:520,ev:'Incompleta o informal',seg:'Sin datos',score:0,a1:0,a2:0,a3:0,b1:8,b2:2,d1:4,d2:1,d3:2,d4:1,call:true,docs:true,neg:false,precio:1950,prima:15,name:'Héctor Manuel Alvarado'},
+ 'Capacidad al límite':{perfil:'PF-01',edad:24,emp:20,inc:420,ev:'Completa',seg:'Clean EQ0',score:701,a1:4,a2:4,a3:2,b1:0,b2:0,d1:4,d2:3,d3:2,d4:1,call:true,docs:true,neg:false,precio:2900,prima:15,name:'Brenda Yamileth Cruz'},
+ 'Remesas, prima baja':{perfil:'PF-04',edad:45,emp:36,inc:560,ev:'Incompleta o informal',seg:'No bancarizada',score:0,a1:0,a2:0,a3:0,b1:8,b2:2,d1:4,d2:1,d3:2,d4:0,call:true,docs:true,neg:false,precio:2150,prima:8,name:'Rosa Amalia Guardado'},
+ 'Equifax Dirty':{perfil:'PF-02',edad:38,emp:60,inc:900,ev:'Completa',seg:'Dirty',score:538,a1:0,a2:0,a3:0,b1:0,b2:0,d1:4,d2:3,d3:2,d4:1,call:true,docs:true,neg:false,precio:1450,prima:15,name:'Wilber Antonio Ramos'},
+ 'Falta llamada de validación':{perfil:'PF-01',edad:29,emp:26,inc:700,ev:'Completa',seg:'Clean GT0',score:765,a1:4,a2:4,a3:2,b1:0,b2:0,d1:4,d2:3,d3:1,d4:0,call:false,docs:false,neg:false,precio:2380,prima:20,name:'Nelson Iván Peña'}
+};
+S.eng={...PRESETS['Asalariado limpio']};S.preset='Asalariado limpio';S.mtab='cola';S.qsel=null;S.expf='all';
+const cuotaE=(P,k,meses)=>{const i=TMEof(k)/100/24,n=meses*2;return P*i/(1-Math.pow(1+i,-n))};
+function engine(E){
+ const out={stages:[],rej:[],pend:[]};const routeA=E.seg==='Clean EQ0'||E.seg==='Clean GT0';
+ let inc=E.inc,adjTxt='Ingreso completo: se usa 100%';
+ if(E.ev!=='Completa'&&PRM.adjOn){inc=E.inc*(1-PRM.adj);adjTxt=`Evidencia ${E.ev.toLowerCase()}: ingreso ajustado −${PRM.adj*100}% (Art. 11) → ${$(inc)}`}
+ if(E.ev==='Inexistente'&&E.b1<8)out.rej.push('Sin evidencia de ingreso y sin pago regular comprobado (Ruta B)');
+ const amt=Math.round(E.precio*(1-E.prima/100));
+ // eligibility
+ const elig=[];if(E.perfil==='PJ-01')elig.push('PJ-01 no tiene reglas de puntaje: revisión manual');
+ if(E.edad<PRM.edadMin||E.edad>PRM.edadMax)out.rej.push(`Edad ${E.edad} fuera del rango ${PRM.edadMin}–${PRM.edadMax}`);
+ if(inc<PRM.minInc)out.rej.push(`Ingreso considerado ${$(inc)} bajo el mínimo de ${$(PRM.minInc)}`);
+ if(E.seg==='Dirty')out.rej.push('Equifax Dirty: atrasos de 30+ días en banca o tarjetas (Art. 19)');
+ if(E.neg)out.rej.push('Referencia negativa o inconsistencia encontrada (Arts. 4b, 16)');
+ if(amt<PRM.minAmt)out.rej.push(`Monto a financiar ${$0(amt)} bajo el mínimo de ${$0(PRM.minAmt)}`);
+ if(amt>PRM.legalMax)out.rej.push(`Monto ${$0(amt)} sobre el máximo legal de ${$0(PRM.legalMax)}`);
+ if(!E.call)out.pend.push('Llamada de validación (Art. 14)');if(!E.docs)out.pend.push('Documentos requeridos completos (Arts. 12–13)');
+ // matrix
+ const sc=E.score;const F1=E.seg==='Dirty'?0:!routeA?(E.seg==='Sin datos'?10:10):sc>=750?30:sc>=700?25:sc>=650?20:sc>=600?15:sc>=560?10:0;
+ const F5=routeA?E.a1+E.a2+E.a3:E.b1+E.b2;
+ const ratioRef=cuotaE(amt,1,PRM.ref)*2/inc;
+ const F2=ratioRef<=.15?30:ratioRef<=.20?25:ratioRef<=.25?20:ratioRef<=.30?15:ratioRef<=.40?5:0;
+ const F3=E.emp>=36?20:E.emp>=24?16:E.emp>=12?12:E.emp>=6?8:E.emp>=2?4:0;
+ const F4=E.d1+E.d2+E.d3+E.d4;const tot=F1+F2+F3+F4+F5;
+ if(F1+F5<PRM.histMin&&E.seg!=='Dirty')out.rej.push(`Historial de crédito F1 + F5 = ${F1+F5}, bajo el mínimo de ${PRM.histMin}`);
+ out.m={F1,F2,F3,F4,F5,tot,ratioRef,routeA};
+ // ladder
+ const lad=[];let pick=null,primaNeed=null;
+ for(let k=0;k<4;k++){
+  const open=!PRM.launch||k<2;const tme=TMEof(k);
+  if(!open){lad.push([k,'Cerrado en lanzamiento','n']);continue}
+  if(pick){lad.push([k,'No evaluado','n']);continue}
+  if(tot<PRM.cut[k]){lad.push([k,`Puntaje ${tot} < ${PRM.cut[k]}`,'x']);continue}
+  const r36=cuotaE(amt,k,PRM.ref)*2/inc,r48=cuotaE(amt,k,48)*2/inc;
+  if(E.prima/100<PRM.floor[k]){lad.push([k,`Prima ${E.prima}% < mínimo ${PRM.floor[k]*100}%`,'a']);if(primaNeed===null)primaNeed={k,pct:PRM.floor[k]*100,why:'prima mínima del plan'};continue}
+  if(r36<=PRM.payLim){pick={k,kind:'ok',term:PRM.ref};lad.push([k,'Califica · asignado','ok']);continue}
+  if(r48<=PRM.payLim){pick={k,kind:'ok',term:48};lad.push([k,'Califica a 48 meses','ok']);continue}
+  if(k<2&&r36<=PRM.supLim){pick={k,kind:'sup',term:PRM.ref};lad.push([k,`Excepción: F2 (relación cuota / ingreso) ${pct(r36)}`,'a']);continue}
+  const maxP=PRM.payLim*inc/2/cuotaE(1,k,48);const need=Math.ceil((1-maxP/E.precio)*100);lad.push([k,`F2 (relación cuota / ingreso) ${pct(r48)} > ${PRM.payLim*100}%`,'x']);if(primaNeed===null)primaNeed={k,pct:need,why:'cuota dentro del límite a 48 meses'};
+ }
+ out.lad=lad;out.pick=pick;out.primaNeed=primaNeed;out.amt=amt;out.inc=inc;out.adjTxt=adjTxt;out.elig=elig;
+ if(pick)out.opts=PRM.terms.map(t=>{const c=cuotaE(amt,pick.k,t),r=c*2/inc;return{t,c,r,fit:r<=PRM.payLim||(pick.kind==='sup'&&r<=PRM.supLim),rec:t===pick.term}});
+ // resolution
+ if(out.rej.length)out.res=['r','Rechazado',out.rej[0]];
+ else if(elig.length)out.res=['b','Revisión manual',elig[0]];
+ else if(pick&&pick.kind==='ok')out.res=[out.pend.length?'a':'g',out.pend.length?'Aprobado condicionado':'Aprobado',`Plan ${pick.k+1} · ${pick.term} meses · cuota quincenal ${$(cuotaE(amt,pick.k,pick.term))}${out.pend.length?' · falta: '+out.pend.join(', '):''}`];
+ else if(pick&&pick.kind==='sup')out.res=['a','Excepción · Supervisora',`Plan ${pick.k+1}: F2 (relación cuota / ingreso) entre 30% y 40%`];
+ else if(primaNeed)out.res=['b','Aprobable con más prima',`Subir la prima a ${primaNeed.pct}% en Plan ${primaNeed.k+1} (${primaNeed.why})`];
+ else out.res=['n','Fuera de los planes abiertos',PRM.launch?'Puntaje bajo el corte de los Planes 1–2 abiertos en lanzamiento':'Puntaje bajo el corte de todos los planes'];
+ return out;
+}
+const sel=(k,opts,v)=>`<select class="inp" data-e="${k}" aria-label="${k}">${opts.map(o=>{const [val,l]=Array.isArray(o)?o:[o,o];return `<option value="${esc(val)}" ${String(val)===String(v)?'selected':''}>${esc(l)}</option>`}).join('')}</select>`;
+const num=(k,v,step)=>`<input class="inp" type="number" data-e="${k}" value="${v}" step="${step||1}">`;
+const fld=(l,x)=>`<label style="display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600">${l}${x}</label>`;
+const chk=(k,l,v)=>`<label style="display:flex;gap:10px;align-items:center;font-size:14px;min-height:36px;cursor:pointer"><input type="checkbox" data-e="${k}" ${v?'checked':''} style="width:20px;height:20px;accent-color:var(--g)">${l}</label>`;
+V.motorEval=()=>{const E=S.eng,o=engine(E),m=o.m;const sec=(t,b,open=true)=>`<details class="card" ${open?'open':''}><summary style="cursor:pointer;font:600 16px 'Space Grotesk';list-style:none">${t}</summary><div class="grid g2" style="margin-top:12px;gap:12px">${b}</div></details>`;
+return `<div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center"><b style="font-size:13px;margin-right:4px">Casos de prueba:</b>${Object.keys(PRESETS).map(k=>`<button class="chip ${S.preset===k?'on':''}" data-act="preset" data-arg="${esc(k)}">${esc(k)}</button>`).join('')}</div>
+<div class="split">
+<section style="flex:1 1 420px;display:flex;flex-direction:column;gap:12px">
+${sec('Solicitante · '+esc(E.name||'Solicitante'),fld('Perfil (Art. 5)',sel('perfil',PROFILES,E.perfil))+fld('Edad',num('edad',E.edad))+fld('Meses en el empleo',num('emp',E.emp))+fld('Ingreso neto mensual verificable ($)',num('inc',E.inc,10))+fld('Evidencia de ingreso (Art. 11, Tabla 3)',sel('ev',EVID,E.ev)))}
+${sec('Equifax (Art. 19)',fld('Segmento',sel('seg',SEGS,E.seg))+fld('Score',num('score',E.score)))}
+${sec('F5 · Comportamiento de pago · '+(m.routeA?'Ruta A (con historial)':'Ruta B (comprobante alternativo)'),m.routeA?fld('Sin atrasos actuales',sel('a1',[[4,'Sí · 4'],[2,'Parcial · 2'],[0,'No · 0']],E.a1))+fld('Al día los últimos 12 meses',sel('a2',[[4,'Sí · 4'],[0,'No · 0']],E.a2))+fld('Sin impagos graves o repetidos',sel('a3',[[2,'Sí · 2'],[1,'Parcial · 1'],[0,'No · 0']],E.a3)):fld('Pago regular comprobado',sel('b1',[[8,'Completo · 8'],[4,'Parcial · 4'],[0,'Ninguno · 0']],E.b1))+fld('Sin historial de pago negativo',sel('b2',[[2,'Sí · 2'],[1,'Parcial · 1'],[0,'No · 0']],E.b2)))}
+${sec('F4 · Verificación y expediente',fld('Documentos válidos y consistentes',sel('d1',[[4,'Completo · 4'],[2,'Parcial · 2'],[0,'Falla · 0']],E.d1))+fld('Ingreso respaldado y verificable',sel('d2',[[3,'Completo · 3'],[1,'Parcial · 1'],[0,'Falla · 0']],E.d2))+fld('Domicilio y contacto verificados',sel('d3',[[2,'Completo · 2'],[1,'Parcial · 1'],[0,'Falla · 0']],E.d3))+fld('Referencias (1 personal, 1 laboral)',sel('d4',[[1,'Sí · 1'],[0,'Aún no · 0']],E.d4))+`<div style="grid-column:1/-1">${chk('call','Llamada de validación hecha (Art. 14)',E.call)}${chk('docs','Todos los documentos recibidos (Arts. 12–13)',E.docs)}${chk('neg','Referencia negativa o inconsistencia (Arts. 4b, 16)',E.neg)}</div>`)}
+${sec('Moto y crédito',fld('Precio de la moto ($)',num('precio',E.precio,10))+fld('Prima ofrecida (%)',num('prima',E.prima)))}
+<details class="card"><summary style="cursor:pointer;font:600 16px 'Space Grotesk';list-style:none">Parámetros de la política</summary><div style="margin-top:10px">${[['Ingreso neto mínimo',$0(PRM.minInc)],['Límite de cuota / ingreso',PRM.payLim*100+'%'],['Límite con Supervisora, Planes 1–2',PRM.supLim*100+'%'],['Mínimo de historial (F1 + F5)',PRM.histMin+' pts'],['Monto mínimo · máximo legal',$0(PRM.minAmt)+' · '+$0(PRM.legalMax)],['Usura',PRM.usura],['IVA sobre intereses',PRM.iva*100+'% · TME = tasa × 1.13'],['Ajuste por evidencia incompleta',(PRM.adjOn?'Activo':'Inactivo')+' · −'+PRM.adj*100+'%'],['Cortes de puntaje Plan 1–4',PRM.cut.join(' · ')],['Prima mínima Plan 1–4',PRM.floor.map(f=>f*100+'%').join(' · ')],['Margen de garantía años 1–5',PRM.coll.map(c=>c+'%').join(' · ')]].map(([a,b])=>`<div class="kr"><span>${a}</span><b style="text-align:right">${b}</b></div>`).join('')}<p class="note" style="margin:8px 0 0">Cortes, primas mínimas, pesos de F1–F3 y edad: valores de ejemplo. Se reemplazan por la Tabla 6 de la política.</p></div></details>
+</section>
+<section style="flex:1 1 420px;display:flex;flex-direction:column;gap:12px;position:sticky;top:70px;align-self:flex-start">
+<div class="card" style="background:${{g:'var(--g)',a:'#9A5B00',r:'#8A2A22',b:'#1F4F8F',n:'#5B6862'}[o.res[0]]};color:#fff;border:0"><div style="font-size:13px;opacity:.85">Resolución</div><b style="font:700 26px/1.15 'Space Grotesk'">${esc(o.res[1])}</b><div style="font-size:14px;margin-top:4px;opacity:.95">${esc(o.res[2])}</div>
+${o.res[0]==='g'||o.res[0]==='a'&&o.pick?`<button class="btn" style="background:#fff;color:var(--ink);margin-top:12px" data-act="engreg" ${o.res[1].startsWith('Excepción')&&!U().canExc?'disabled title="Requiere Supervisora"':''}>${o.res[1].startsWith('Excepción')?'Aprobar excepción y registrar':'Registrar en la bitácora'}</button>`:''}</div>
+<div class="card"><h2 style="margin-bottom:6px">1 · Elegibilidad y evidencia</h2><div class="kr"><span>Perfil</span><b>${esc(PROFILES.find(p=>p[0]===E.perfil)[1])}</b></div><div class="kr"><span>Ingreso considerado</span><b>${$(o.inc)}</b></div><p class="note" style="margin:6px 0 0">${esc(o.adjTxt)}</p></div>
+<div class="card"><h2 style="margin-bottom:6px">2 · Rechazos automáticos</h2>${o.rej.length?o.rej.map(r=>`<div class="kr"><span style="color:var(--rd)">${esc(r)}</span></div>`).join(''):'<span class="tag t-g">Ninguno</span>'}${o.pend.length?`<div style="margin-top:8px">${o.pend.map(p=>tag('a','Pendiente: '+p)).join(' ')}</div>`:''}</div>
+<div class="card"><h2 style="margin-bottom:6px">3 · Matriz de 100 puntos</h2><table><tbody>${[['F1 (score Equifax)',m.F1,30],['F2 (relación cuota / ingreso) · '+pct(m.ratioRef)+' a 36 m',m.F2,30],['F3 (estabilidad laboral)',m.F3,20],['F4 (verificación y expediente)',m.F4,10],['F5 (comportamiento de pago) · Ruta '+(m.routeA?'A':'B'),m.F5,10]].map(([l,v,mx])=>`<tr><td style="white-space:normal">${l}</td><td style="width:40%">${bar(v/mx*100,'var(--g)')}</td><td class="r"><b>${v}</b>/${mx}</td></tr>`).join('')}<tr><td><b>Total</b></td><td></td><td class="r"><b style="font:700 20px 'Space Grotesk'">${m.tot}</b>/100</td></tr></tbody></table><p class="note" style="margin:6px 0 0">Historial F1 + F5: ${m.F1+m.F5} (mínimo ${PRM.histMin})</p></div>
+<div class="card" style="display:flex;flex-direction:column;gap:6px"><h2>4 · Escalera de planes</h2>${o.lad.map(([k,t,s])=>`<div class="lad" style="${s==='ok'?'background:var(--gs);font-weight:600':s==='a'?'background:var(--ams)':''}"><span>Plan ${k+1} · TME ${TMEof(k).toFixed(2)}%</span><span style="text-align:right;color:${s==='x'?'var(--rd)':s==='ok'?'var(--gd)':s==='a'?'var(--am)':'var(--mute)'}">${esc(t)}</span></div>`).join('')}</div>
+${o.opts?`<div class="card"><h2 style="margin-bottom:6px">5 · Opciones de financiamiento · Plan ${o.pick.k+1} · ${$0(o.amt)}</h2><table><thead><tr><th>Plazo</th><th class="r">Cuota quincenal</th><th class="r">Cuota / ingreso</th><th></th></tr></thead><tbody>${o.opts.map(x=>`<tr style="${x.rec?'background:var(--gs);font-weight:600':''}"><td>${x.t} meses · ${x.t*2} cuotas</td><td class="r">${$(x.c)}</td><td class="r" style="color:${x.fit?'inherit':'var(--rd)'}">${pct(x.r)}</td><td>${x.rec?tag('g','Recomendada'):x.fit?'':tag('n','Excede límite')}</td></tr>`).join('')}</tbody></table></div>`:''}
+<a class="btn gh" style="display:inline-flex;align-items:center;justify-content:center;text-decoration:none" href="https://avanzadesicionengine.vercel.app/" target="_blank" rel="noopener">Abrir el motor actual en Vercel ↗</a>
+</section></div>`};
+
+/* ================= BITÁCORA DE APROBACIONES POR QUINCENA ================= */
+const QPREV=[['16–30 nov 2026',58,121,104300,76.4,704,.71,.09,.228],['1–15 nov 2026',52,115,93100,77.1,709,.74,.07,.221],['16–31 oct 2026',47,108,84200,78.0,712,.78,.06,.215],['1–15 oct 2026',41,97,72900,78.6,716,.80,.05,.210],['16–30 sep 2026',30,76,53800,79.3,721,.83,.04,.204]];
+const QCUR={label:'1–15 dic 2026',sol:16,rows:[['AV-0408','1 dic','Kevin Alexander Mejía','Moto Express',2,74,705,1850,18,36,'Agente IA',.21],['AV-0410','1 dic','Sandra Patricia Rivas','Moto Centro',1,86,768,1600,22,24,'Agente IA',.17],['AV-0411','1 dic','José Antonio Martínez','Moto Centro',3,63,0,1650,15,36,'Supervisora · excepción',.27],['AV-0413','1 dic','Carlos Ernesto Ramos','Motos del Pacífico',2,71,694,2000,18,36,'Agente IA',.24],['AV-0414','2 dic','Ingrid Marisol López','Moto Express',2,77,721,1900,20,36,'Agente IA',.19],['AV-0415','2 dic','Mauricio Castillo','Moto Express',1,84,752,1500,25,24,'Agente IA',.16],['AV-0417','2 dic','Karla Beatriz Romero','Moto Express',3,62,651,1820,15,24,'Agente IA',.25]]};
+function qStats(rows,sol){const n=rows.length;return{n,sol,monto:rows.reduce((s,r)=>s+r[7],0),pts:rows.reduce((s,r)=>s+r[5],0)/n,score:rows.filter(r=>r[6]).reduce((s,r,_,a)=>s+r[6]/a.length,0),p12:rows.filter(r=>r[4]<=2).length/n,exc:rows.filter(r=>/excep/i.test(r[10])).length/n,ratio:rows.reduce((s,r)=>s+r[11],0)/n}}
+function genRows(q,i){const names=['Ana Cecilia Flores','Óscar René Pineda','Lorena Beatriz Vásquez','Wilfredo Antonio Cruz','Jennifer Alejandra Mejía','Edwin Josué Hernández','Marta Lidia Ortiz'],dl=['Moto Express','Moto Centro','Motos del Pacífico'];return names.map((n,k)=>{const plan=k%5===4?3:k%3===0?1:2;return [`AV-0${300-i*40-k*3}`,q.split(' ')[0].split('–')[k%2]+' '+q.split(' ')[1],n,dl[k%3],plan,plan===1?83:plan===2?73:62,plan===3?655:700+k*7,1500+k*80,plan===1?22:18,36,plan===3&&k%2?'Supervisora · excepción':'Agente IA',.18+k*.01]})}
+V.bitacoraAp=()=>{const cur=qStats(QCUR.rows,QCUR.sol),p=QPREV[0];const prev={n:p[1],sol:p[2],monto:p[3],pts:p[4],score:p[5],p12:p[6],exc:p[7],ratio:p[8]};
+const view=S.qsel;const rows=view==null?QCUR.rows:genRows(QPREV[view][0],view);
+const dl=(a,b,fmt,good)=>{const d=a-b;const up=d>0;const g=good===0?null:(up===(good>0));return `<span class="note" style="color:${g===null?'var(--mute)':g?'var(--gd)':'var(--rd)'};font-weight:600">${up?'▲':'▼'} ${fmt(Math.abs(d))} vs. quincena anterior</span>`};
+const all=[[QCUR.label,cur.n,cur.sol,cur.monto,cur.pts,cur.score,cur.p12,cur.exc,cur.ratio,1],...QPREV];
+return `<div class="card" style="background:var(--bls);border-color:#C6D6EE;font-size:14px;color:#1B3F70">Cada quincena se registra lo aprobado. Al cerrar la quincena, esos créditos quedan solo en la cartera; aquí queda la foto para ver hacia dónde se está moviendo lo que aprobamos.</div>
+<div class="grid g4">
+<div class="card"><div class="kl">Aprobados · ${QCUR.label}</div><div class="kv">${cur.n}</div><span class="note">de ${cur.sol} solicitudes · tasa ${pct(cur.n/cur.sol,0)} (en curso)</span></div>
+<div class="card"><div class="kl">Puntaje promedio de la matriz</div><div class="kv">${cur.pts.toFixed(1)}</div>${dl(cur.pts,prev.pts,x=>x.toFixed(1)+' pts',1)}</div>
+<div class="card"><div class="kl">Planes 1–2 en lo aprobado</div><div class="kv">${pct(cur.p12,0)}</div>${dl(cur.p12,prev.p12,x=>pct(x,0),1)}</div>
+<div class="card"><div class="kl">Aprobados por excepción</div><div class="kv">${pct(cur.exc,0)}</div>${dl(cur.exc,prev.exc,x=>pct(x,0),-1)}</div>
+</div>
+<section class="card"><div class="hd" style="margin-bottom:8px"><h2>Tendencia por quincena</h2><span class="note">Si sube la tasa de aprobación y baja el puntaje promedio, estamos tomando más riesgo.</span></div><div class="scroll"><table><thead><tr><th>Quincena</th><th class="r">Aprobados</th><th>Tasa de aprobación</th><th class="r">Monto</th><th class="r">Puntaje prom.</th><th class="r">Score Equifax prom.</th><th class="r">Planes 1–2</th><th class="r">Excepciones</th><th class="r">Cuota / ingreso prom.</th><th></th></tr></thead><tbody>
+${all.map((r,i)=>`<tr class="${(view==null&&i===0)||view===i-1?'sel':''}"><td><b>${r[0]}</b>${r[9]?' '+tag('g','En curso'):' '+tag('n','Cerrada')}</td><td class="r">${r[1]}</td><td><div style="display:flex;gap:8px;align-items:center"><div class="tr" style="width:90px"><i style="width:${r[1]/r[2]*100/0.6}%;background:var(--g)"></i></div>${pct(r[1]/r[2],0)}</div></td><td class="r">${$0(r[3])}</td><td class="r">${r[4].toFixed(1)}</td><td class="r">${Math.round(r[5])}</td><td class="r">${pct(r[6],0)}</td><td class="r">${pct(r[7],0)}</td><td class="r">${pct(r[8])}</td><td><button class="btn gh" style="height:32px;font-size:13px" data-act="qsel" data-arg="${i-1}">Ver</button></td></tr>`).join('')}</tbody></table></div></section>
+<section class="card"><div class="hd" style="margin-bottom:8px"><h2>${view==null?'Aprobaciones de la quincena en curso · '+QCUR.label:'Aprobaciones · '+QPREV[view][0]}</h2>${view==null?'<span class="note">Se actualiza con cada aprobación del motor</span>':`<span>${tag('n','Cerrada · estos créditos ya viven en la cartera')} <button class="btn gh" style="height:32px;font-size:13px" data-act="nav" data-arg="expedientes">Ir a expedientes</button></span>`}</div>
+<div class="scroll"><table><thead><tr><th>Crédito</th><th>Fecha</th><th>Cliente</th><th>Dealer</th><th>Plan</th><th class="r">Puntaje</th><th class="r">Score</th><th class="r">Monto</th><th class="r">Prima</th><th class="r">Plazo</th><th class="r">Cuota / ingreso</th><th>Decidió</th></tr></thead><tbody>${rows.slice().reverse().map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td><td>${esc(r[2])}</td><td>${esc(r[3])}</td><td>Plan ${r[4]}</td><td class="r">${r[5]}</td><td class="r">${r[6]||'Sin datos'}</td><td class="r">${$0(r[7])}</td><td class="r">${r[8]}%</td><td class="r">${r[9]} m</td><td class="r">${pct(r[11])}</td><td>${/excep/i.test(r[10])?tag('a',r[10]):esc(r[10])}</td></tr>`).join('')}</tbody></table></div>${view!=null?'<p class="note" style="margin:8px 0 0">En el prototipo se muestran 7 filas de ejemplo por quincena cerrada.</p>':''}</section>`};
+
+/* ================= MOTOR: PESTAÑAS ================= */
+V.motor=()=>`<div class="hd"><div><h1>Motor de decisión</h1><p class="sub">Política de Créditos v03 · modo lanzamiento (solo Planes 1–2 abiertos) · el agente IA decide por reglas, el analista ve excepciones</p></div></div>
+<div class="tabs" role="tablist">${[['cola','Solicitudes de hoy'],['motor','Motor · evaluar solicitud'],['bitacora','Bitácora de aprobaciones']].map(([k,l])=>`<button class="chip ${S.mtab===k?'on':''}" role="tab" aria-selected="${S.mtab===k}" data-act="mtab" data-arg="${k}">${l}</button>`).join('')}</div>
+${S.mtab==='cola'?V.cola():S.mtab==='motor'?V.motorEval():V.bitacoraAp()}`;
+
+/* ================= EXPEDIENTES: DOCUMENTACIÓN Y REGISTRO DE IMPAGO ================= */
+LOANS.push({id:'AV-0398',name:'Fátima Guadalupe Orellana',tel:'7301-6620',plan:1,amt:1700,cuota:52.80,paid:9,of:48,saldo:1312.00,late:0,dealer:'Motos del Pacífico',moto:'Honda Wave 110',hist:{}},{id:'AV-0386',name:'Ricardo Ernesto Vides',tel:'7712-0453',plan:2,amt:2000,cuota:63.21,paid:10,of:72,saldo:1702.20,late:0,dealer:'Moto Centro',moto:'Suzuki GN125',hist:{}});
+const DOCS=l=>[['Identidad','DUI · frente','Dealer Intake Tool · OCR 98%','12 jul 2026','1.2 MB'],['Identidad','DUI · reverso','Dealer Intake Tool · OCR 98%','12 jul 2026','1.1 MB'],['Identidad','Selfie de validación','Dealer Intake Tool','12 jul 2026','0.8 MB'],['Ingresos','Comprobante de ingresos','Dealer Intake Tool · OCR 97%','12 jul 2026','0.6 MB'],['Domicilio','Comprobante de domicilio','Dealer Intake Tool · OCR 95%','12 jul 2026','0.5 MB'],['Crédito','Reporte Equifax','Equifax API','12 jul 2026','0.2 MB'],['Crédito','Resolución del motor (matriz y escalera)','Motor de decisión','12 jul 2026','0.1 MB'],['Firmados','Autorización de consulta Equifax','Firma electrónica','12 jul 2026','0.3 MB'],['Firmados','Solicitud de crédito','Firma electrónica','12 jul 2026','0.3 MB'],['Firmados','Contrato con reserva de dominio','Firma electrónica','12 jul 2026','0.9 MB'],['Firmados','Tabla de pagos quincenales','Firma electrónica','12 jul 2026','0.2 MB'],['Pagaré','Pagaré escaneado','Dealer Intake Tool','12 jul 2026','1.4 MB'],['Pagaré','Pagaré original','Bóveda AVANZA · recibido','16 jul 2026','Físico']];
+const fdate=d=>d.toLocaleDateString('es-SV',{day:'numeric',month:'short'});
+function contactLog(l){const ev=[];Object.entries(l.hist).forEach(([k,d])=>{k=+k;const due=dueDate(l,k);const at=n=>{const x=new Date(due);x.setDate(due.getDate()+n);return x};const cur=k===l.paid+1;
+ ev.push([at(1),'WhatsApp','Agente IA',`Aviso de cuota ${k} vencida (${$(l.cuota)})`,'Leído',k]);
+ if(d>=3)ev.push([at(3),'Llamada','Agente IA',`Llamada de recordatorio · 1:${40+k} min`,d<=5||!cur?'Promesa de pago':'Sin respuesta',k]);
+ if(d>10)ev.push([at(10),'Llamada','Agente IA','Segunda llamada · sin contestar','Escalado a persona',k]);
+ if(!cur)ev.push([at(d),'Banco','Conciliación IA',`Pago de la cuota ${k} recibido`,'Cuota pagada',k]);});
+ if(l.owner)ev.push([new Date(2026,11,2),'Persona',l.owner,'Tomó el caso de cobranza','En gestión',l.paid+1]);
+ return ev.filter(e=>e[0]<=new Date(2026,11,2,23)).sort((a,b)=>b[0]-a[0])}
+function pastThread(l,k){return [['out',`Hola ${l.name.split(' ')[0]}, te saluda AVANZA. Tu cuota ${k} de ${$(l.cuota)} está vencida. ¿Te ayudo a ponerte al día? No cobramos recargos.`,'Agente IA'],['in','Sí, disculpe, pago mañana sin falta',''],['out','Gracias, anoto tu compromiso. Te recuerdo mañana con los datos de pago.','Agente IA'],['sys','Pago recibido y conciliado']]}
+V.expedientes=()=>{const q=S.filter.exp.toLowerCase(),f=S.expf;const list=LOANS.filter(l=>(!q||(l.name+l.id).toLowerCase().includes(q))&&(f==='all'||(f==='imp'?Object.keys(l.hist).length>0:l.late===0)));const l=LOANS.find(x=>x.id===(S.sel.exp||'AV-0418'));const log=contactLog(l);
+return `<div class="hd"><div><h1>Expedientes</h1><p class="sub">Documentación completa, bitácora de pagos y registro de gestiones por impago</p></div><input class="inp" id="expq" type="search" aria-label="Buscar cliente" placeholder="Buscar por nombre o crédito" value="${esc(S.filter.exp)}" style="width:300px;max-width:100%"></div>
+<div class="split"><section class="lst"><div style="display:flex;gap:6px;flex-wrap:wrap">${[['all','Todos'],['imp','Contactados por impago'],['dia','Al día']].map(([k,t])=>`<button class="chip ${f===k?'on':''}" data-act="expf" data-arg="${k}" aria-pressed="${f===k}">${t}</button>`).join('')}</div>${list.map(x=>`<button class="qi ${x.id===l.id?'on':''}" data-act="selexp" data-arg="${x.id}"><span style="display:flex;justify-content:space-between"><b>${esc(x.name)}</b><span class="note">${x.id}</span></span><span style="font-size:13px;color:var(--soft)">Plan ${x.plan} · saldo ${$(x.saldo)}${Object.keys(x.hist).length?' · '+contactLog(x).filter(e=>e[1]!=='Banco').length+' gestiones':''}</span>${x.late?tag(x.late>30?'r':'a',x.late+(x.late===1?' día de atraso':' días de atraso')):tag('g','Al día')}</button>`).join('')||'<p class="note">Sin resultados.</p>'}</section>
+<section style="flex:999 1 520px;display:flex;flex-direction:column;gap:14px">
+<div class="card" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:center"><div><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><h2 style="font-size:22px">${esc(l.name)}</h2>${l.late?tag(l.late>30?'r':'a',l.late+(l.late===1?' día de atraso':' días de atraso')):tag('g','Al día')}</div><span style="font-size:14px;color:var(--soft)">${l.id} · ${esc(l.moto)} · Plan ${l.plan} · ${esc(l.dealer)} · WhatsApp ${l.tel}</span></div>
+<button class="btn" data-act="docs"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true" style="vertical-align:-3px;margin-right:6px"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h5"/></svg>Ver toda la documentación (${DOCS(l).length})</button></div>
+<div class="grid g4">${[['Saldo',$(l.saldo)],['Cuota quincenal',$(l.cuota)],['Pagadas',l.paid+' de '+l.of],['Fondo',TIERS[PLANS[l.plan-1].tier].n]].map(([k,v])=>`<div class="card"><div class="note">${k}</div><b style="font:700 20px 'Space Grotesk'">${v}</b></div>`).join('')}</div>
+<div class="card"><div class="hd" style="margin-bottom:6px"><h2>Registro de conversaciones por impago</h2><div style="display:flex;gap:8px;flex-wrap:wrap">${log.length?'<button class="btn gh" data-act="exportlog">Exportar registro</button>':''}${can('fin','cobranza')&&l.late?`<button class="btn gh" data-act="gocob" data-arg="${l.id}">Abrir en Cobranza IA</button>`:''}</div></div>
+${log.length?`<div class="scroll"><table><thead><tr><th>Fecha</th><th>Canal</th><th>Quién</th><th>Gestión</th><th>Resultado</th><th></th></tr></thead><tbody>${log.map(e=>`<tr><td>${fdate(e[0])}</td><td>${e[1]==='WhatsApp'?tag('g','WhatsApp'):e[1]==='Llamada'?tag('b','Llamada'):e[1]==='Banco'?tag('n','Banco'):tag('a','Persona')}</td><td>${esc(e[2])}</td><td style="white-space:normal">${esc(e[3])}</td><td>${/Sin resp|Escal/.test(e[4])?tag('r',e[4]):/Promesa|gesti/i.test(e[4])?tag('a',e[4]):tag('g',e[4])}</td><td>${e[1]==='WhatsApp'||e[1]==='Llamada'?`<button class="btn gh" style="height:32px;font-size:13px" data-act="thread" data-arg="${e[5]}|${e[1]}">${e[1]==='Llamada'?'Ver transcripción':'Ver conversación'}</button>`:''}</td></tr>`).join('')}</tbody></table></div>`:'<p class="note" style="margin:0">Sin gestiones por impago: este cliente siempre ha pagado a tiempo.</p>'}</div>
+<div class="card"><h2 style="margin-bottom:6px">Bitácora de pagos</h2><div class="scroll"><table><thead><tr><th>Cuota</th><th>Vence</th><th class="r">Monto</th><th>Atraso</th><th>Estado</th></tr></thead><tbody>${bitacora(l).slice(0,8).map(([k,d,at,st,late,pend])=>`<tr><td>${k}</td><td>${d}</td><td class="r">${$(l.cuota)}</td><td style="${late||pend&&l.late?'color:var(--am);font-weight:600':''}">${at}</td><td>${st==='Pagada'?tag('g',st):st==='Vencida'?tag('r',st):tag('n',st)}</td></tr>`).join('')}</tbody></table></div><p class="note" style="margin:8px 0 0">Sin recargos por mora. Un atraso afecta el récord del cliente y sus beneficios.</p></div>
+</section></div>`};
+function docPreview(l,d){return `<div style="border:1px solid var(--line);border-radius:12px;background:repeating-linear-gradient(135deg,#FAFBFA 0 14px,#F2F5F3 14px 15px);padding:22px;display:flex;flex-direction:column;gap:8px;min-height:220px"><b style="font:600 18px 'Space Grotesk'">${esc(d[1])}</b><span class="note">${esc(d[2])} · ${esc(d[3])} · ${esc(d[4])}</span>${/DUI/.test(d[1])?`<div class="kr"><span>Nombre</span><b>${esc(l.name)}</b></div><div class="kr"><span>Número</span><b>0481••••-5</b></div>`:''}${/Equifax/.test(d[1])?'<div class="kr"><span>Score</span><b>712 · Limpio</b></div>':''}<span class="note" style="margin-top:auto">Vista previa del prototipo. En producción se abre el archivo original.</span></div>`}
+Object.assign(ACT_ADD,{
+ mtab:k=>{S.mtab=k;render(true)},
+ preset:k=>{S.preset=k;S.eng={...PRESETS[k]};render(true)},
+ engreg:()=>{const o=engine(S.eng),E=S.eng;const id='AV-0'+(424+QCUR.rows.length-7);QCUR.rows.push([id,'2 dic',E.name||'Solicitante','Moto Express',o.pick.k+1,o.m.tot,E.score||0,o.amt,E.prima,o.pick.term,o.pick.kind==='sup'?'Supervisora · excepción':'Agente IA',cuotaE(o.amt,o.pick.k,o.pick.term)*2/o.inc]);QCUR.sol++;logIt('Aprobó '+id+' en el motor · Plan '+(o.pick.k+1),o.res[2]);toast('Registrado en la bitácora de la quincena 1–15 dic');S.mtab='bitacora';S.qsel=null;render(true)},
+ qsel:i=>{i=+i;S.qsel=i<0?null:i;render(true)},
+ expf:k=>{S.expf=k;render(true)},
+ docs:()=>{const l=LOANS.find(x=>x.id===(S.sel.exp||'AV-0418'));const D=DOCS(l);const groups=[...new Set(D.map(d=>d[0]))];S.modal={wide:true,title:'Documentación completa · '+l.id+' · '+l.name,ok:'Descargar todo (ZIP)',run:()=>toast('En producción descarga un ZIP con los '+D.length+' documentos'),body:`<div id="docprev"></div>${groups.map(g=>`<div><b style="font-size:13px;color:var(--mute)">${g}</b>${D.filter(d=>d[0]===g).map(d=>`<div class="kr" style="align-items:center"><span style="color:var(--ink)">${esc(d[1])}<br><span class="note">${esc(d[2])} · ${esc(d[3])} · ${esc(d[4])}</span></span><button class="btn gh" style="height:34px;font-size:13px" data-act="prev" data-arg="${D.indexOf(d)}">Ver</button></div>`).join('')}</div>`).join('')}`};render(true)},
+ prev:i=>{const l=LOANS.find(x=>x.id===(S.sel.exp||'AV-0418'));const b=document.getElementById('docprev');if(b){b.innerHTML=docPreview(l,DOCS(l)[+i]);b.scrollIntoView({block:'nearest'})}},
+ exportlog:()=>toast('En producción exporta el registro completo (PDF o Excel) con hora, canal y transcripción'),
+ thread:a=>{const [k,ch]=a.split('|');const l=LOANS.find(x=>x.id===(S.sel.exp||'AV-0418'));const cur=+k===l.paid+1;const msgs=ch==='Llamada'?[['sys','Transcripción de llamada del agente IA'],['out','Buenos días, le llama el asistente de AVANZA por su cuota '+k+'. ¿Tiene un momento?'],['in','Sí, dígame'],['out','Su cuota de '+$(l.cuota)+' está vencida. ¿Cuándo podría pagarla?'],['in',cur&&l.late>5?'(No contestó la segunda llamada)':'El viernes la pago'],['sys',cur&&l.late>5?'Escalado a persona':'Promesa registrada']]:(cur?convFor(l):pastThread(l,k));S.modal={title:(ch==='Llamada'?'Llamada · ':'WhatsApp · ')+l.name+' · cuota '+k,body:`<div style="display:flex;flex-direction:column;gap:8px;background:#EEF2EE;border-radius:12px;padding:12px;max-height:50vh;overflow:auto">${msgs.map(([t,x,ts])=>t==='sys'?`<div class="sys">${esc(x)}</div>`:`<div class="msg ${t}">${esc(x)}${ts?`<span class="ts">${esc(ts)}</span>`:''}</div>`).join('')}</div>`};render(true)}
+});
+
+/* ================= SHELL ================= */
+function shell(){const u=U(),mods=Object.keys(MOD).filter(m=>u.ent[m]);const views=MOD[S.mod].views.filter(([k])=>u.ent[S.mod].includes(k));
+const cnt={motor:APPS.filter(a=>!a.st&&a.ev.kind==='exc').length,cobranza:LOANS.filter(l=>l.late>10&&!l.owner).length,conciliacion:MOVS.filter(m=>m.s==='exc').length};
+return `<header class="topb"><div class="logo"><i>A</i>AVANZA</div>${mods.length>1?`<div class="seg" role="tablist" aria-label="Módulo">${mods.map(m=>`<button class="${S.mod===m?'on':''}" role="tab" aria-selected="${S.mod===m}" data-act="mod" data-arg="${m}">${MOD[m].name}</button>`).join('')}</div>`:`<span style="font-weight:600;color:#C9D3CE">${MOD[mods[0]].name}</span>`}
+<div class="who"><span><b>${esc(u.name)}</b> · ${esc(u.role)}</span><button class="lnk" data-act="logout">Cambiar usuario</button></div></header>
+<div class="shell"><nav class="side" aria-label="Pantallas"><span class="ns">${MOD[S.mod].name}</span>${views.map(([k,l])=>`<button class="${S.view===k?'on':''}" data-act="nav" data-arg="${k}" aria-current="${S.view===k?'page':'false'}">${l}${cnt[k]?`<span class="cnt">${cnt[k]}</span>`:''}</button>`).join('')}
+${Object.keys(MOD).some(m=>!u.ent[m])?`<span class="note" style="padding:14px 10px 0">Sin acceso a ${Object.keys(MOD).filter(m=>!u.ent[m]).map(m=>MOD[m].name).join(', ')}</span>`:''}</nav>
+<main id="main">${V[S.view]()}</main></div>${S.modal?modal():''}`}
+function modal(){const m=S.modal;return `<div class="ov" data-act="closem"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="mt" style="${m.wide?'width:min(760px,100%);max-height:88vh;overflow:auto':'max-height:88vh;overflow:auto'}"><h2 id="mt" style="font-size:20px">${esc(m.title)}</h2>${m.body}<div style="display:flex;gap:8px;justify-content:flex-end;position:sticky;bottom:-22px;background:#fff;padding:10px 0 0">${m.ok?`<button class="btn gh" data-act="closem">Cerrar</button><button class="btn" data-act="okm">${esc(m.ok)}</button>`:'<button class="btn" data-act="closem">Cerrar</button>'}</div></div></div>`}
+function render(keep){const y=window.scrollY;app.innerHTML=S.user?shell():V.login();if(keep)window.scrollTo(0,y);else window.scrollTo(0,0);bind();if(S.modal){const i=document.querySelector('.dlg input,.dlg select');if(i)i.focus()}}
+function bind(){
+ const q=document.getElementById('expq');if(q){q.oninput=()=>{S.filter.exp=q.value;const p=q.selectionStart;render(true);const n=document.getElementById('expq');n.focus();n.setSelectionRange(p,p)}}
+ const f=document.getElementById('send');if(f)f.onsubmit=e=>{e.preventDefault();const v=document.getElementById('msg').value.trim();if(!v)return;const l=LOANS.find(x=>x.id===(S.sel.cob||'AV-0391'));convFor(l).push(['hum',v,'Hoy '+now()+' · '+U().name]);render(true);const c=document.getElementById('msg');c&&c.focus()};
+ const ch=document.getElementById('chat');if(ch)ch.lastElementChild&&ch.lastElementChild.scrollIntoView({block:'nearest'});
+}
+const curApp=()=>APPS.find(x=>x.id===(S.sel.motor||'AV-0418'));
+const curLoan=()=>LOANS.find(x=>x.id===(S.sel.cob||'AV-0391'));
+const ACT={
+ login:id=>{S.user=id;const u=U();S.mod=u.ent.fin?'fin':'ban';S.view=u.ent[S.mod][0];render()},
+ logout:()=>{S.user=null;S.modal=null;render()},
+ mod:m=>{S.mod=m;S.view=U().ent[m][0];render()},
+ nav:v=>{const m=Object.keys(MOD).find(k=>MOD[k].views.some(x=>x[0]===v));if(!can(m,v)){toast('No tienes permiso para esa pantalla');return}S.mod=m;S.view=v;render()},
+ fmotor:k=>{S.filter.motor=k;render(true)},
+ selapp:id=>{S.sel.motor=id;render(true)},
+ approve:()=>{const a=curApp(),e=a.ev;a.st='aprobada';a.by=U().name;a.at=now();const t=PLANS[e.plan-1].tier;TIERS[t].dep+=a.amt;TIERS[t].loans++;QCUR.rows.push([a.id,'2 dic',a.name,a.dealer,e.plan,e.kind==='exc'?66:75,a.eq?a.eq.score:0,a.amt,Math.round((a.price-a.amt)/a.price*100),a.meses,e.kind==='exc'?'Supervisora · excepción':'Agente IA',e.ratio]);QCUR.sol++;S.alloc.unshift([a.id,(w=>w[w.length>=4?2:w.length-1])(a.name.split(' ')),e.plan,a.amt,t,'Hoy']);logIt('Aprobó '+a.id+' · Plan '+e.plan,e.kind==='exc'?'Excepción: '+e.reason:'Cumple todas las reglas');toast('Aprobada. WhatsApp enviado al cliente y aviso a la Dealer Intake Tool.');render(true)},
+ toanalyst:()=>{const a=curApp();a.st='analista';a.by=U().name;logIt('Envió '+a.id+' a analista','Revisión manual solicitada');toast('Enviada a la cola del analista');render(true)},
+ tosup:()=>{const a=curApp();a.st='analista';a.by=U().name;logIt('Envió '+a.id+' a la Supervisora','Excepción fuera de su permiso');toast('Enviada a la Supervisora de Créditos');render(true)},
+ reject:()=>{const a=curApp();a.st='rechazada';a.by=U().name;logIt('Rechazó '+a.id,a.ev.reason||'Decisión manual');toast('Rechazo notificado por WhatsApp con un mensaje amable');render(true)},
+ askprima:()=>{const a=curApp();const sug=a.ev.extra||Math.ceil(a.amt*.1/10)*10;S.modal={title:'Pedir más prima · '+a.id,ok:'Enviar al dealer',body:`<p style="margin:0;font-size:14px;color:var(--soft)">El vendedor recibe el aviso en la Dealer Intake Tool y el cliente por WhatsApp. No se rechaza: con más prima, el monto cabe en la política.</p><label>Prima adicional (US$)<input id="m-prima" type="number" min="0" step="10" value="${sug}"></label>`,run:()=>{const v=+document.getElementById('m-prima').value||0;a.st='prima';a.by=U().name;logIt('Pidió '+$0(v)+' más de prima en '+a.id,'Para cumplir F2 (relación cuota / ingreso)');toast('Pedido de prima enviado al dealer y al cliente')}};render(true)},
+ applyalert:k=>{S.applied[k]=now();logIt({p4:'Subió la prima mínima del Plan 4',mc:'Limitó a Moto Centro a 15 créditos/mes',n2:'Abrió capital call para Nivel 2'}[k],'Alerta temprana de la IA');if(k==='n2')S.calls.unshift({tier:1,amt:50000,date:'20 dic 2026',st:'Borrador'});toast('Decisión aplicada y registrada');render(true)},
+ selexp:id=>{S.sel.exp=id;render(true)},
+ gocob:id=>{S.sel.cob=id;ACT.nav('cobranza')},
+ goexp:id=>{S.sel.exp=id;ACT.nav('expedientes')},
+ selcob:id=>{S.sel.cob=id;render(true)},
+ take:()=>{const l=curLoan();l.owner=U().name;convFor(l).push(['sys',U().name+' tomó el caso · '+now()]);logIt('Tomó el caso de cobranza '+l.id,'Escalado por el agente IA');render(true)},
+ promise:()=>{const l=curLoan();S.modal={title:'Registrar promesa · '+l.name,ok:'Registrar',body:`<label>Fecha prometida<input id="m-date" type="date" value="2026-12-05"></label><label>Monto<input id="m-amt" type="number" step="0.01" value="${l.cuota.toFixed(2)}"></label>`,run:()=>{const d=document.getElementById('m-date').value,m=+document.getElementById('m-amt').value;l.prom=d.split('-').reverse().slice(0,2).join('/');l.newProm=true;convFor(l).push(['sys','Promesa registrada: '+$(m)+' para el '+l.prom]);logIt('Registró promesa de '+l.id,$(m)+' para el '+l.prom);toast('Promesa registrada. El agente le recordará ese día.')}};render(true)},
+ newcall:()=>{S.modal={title:'Preparar capital call',ok:'Crear y avisar',body:`<label>Nivel<select id="m-tier">${TIERS.map((t,i)=>`<option value="${i}" ${i===1?'selected':''}>${t.n} · ${t.plans}</option>`).join('')}</select></label><label>Monto (US$)<input id="m-camt" type="number" step="1000" value="50000"></label><label>Fecha de cierre<input id="m-cd" type="date" value="2026-12-20"></label>`,run:()=>{const t=+document.getElementById('m-tier').value,a=+document.getElementById('m-camt').value,d=document.getElementById('m-cd').value;S.calls.unshift({tier:t,amt:a,date:d.split('-').reverse().join('/'),st:'Abierto'});logIt('Abrió capital call '+TIERS[t].n+' por '+$0(a),'Fondo con poco disponible');toast('Capital call creado. Los inversionistas del '+TIERS[t].n+' lo ven en su portal.')}};render(true)},
+ rep:k=>{S.rep=k;render(true)},
+ export:k=>toast('En producción descarga el reporte en '+k),
+ audit:()=>toast('Auditoría IA: 0 diferencias, 2 partidas sin documento de soporte para revisar'),
+ finv:k=>{S.filter.inv=+k;render(true)},
+ selinv:id=>{S.sel.inv=id;render(true)},
+ acceptmov:t=>{const m=MOVS.find(x=>x.t===t);m.s='ok';m.c=100;m.m=m.ask?'Cuotas 10 y 11 · AV-0377':'Cuota AV-0391 · $0.50 a favor';toast('Conciliado. Partida registrada en el mayor.');render(true)},
+ askcli:t=>{const m=MOVS.find(x=>x.t===t);m.s='wait';m.m='WhatsApp enviado a Karen Guevara para confirmar';toast('Pregunta enviada por WhatsApp');render(true)},
+ closem:(a,e)=>{if(e&&e.target.closest('.dlg')&&!e.target.closest('[data-act="closem"]'))return;S.modal=null;render(true)},
+ okm:()=>{const m=S.modal;m.run&&m.run();S.modal=null;render(true)}
+};
+Object.assign(ACT,ACT_ADD);
+document.addEventListener('change',e=>{const t=e.target.closest('[data-e]');if(!t)return;const k=t.dataset.e;S.eng[k]=t.type==='checkbox'?t.checked:(t.tagName==='SELECT'&&isNaN(+t.value))?t.value:+t.value;S.preset=null;render(true)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;if(b.dataset.act==='closem'&&b.classList.contains('ov')&&e.target!==b)return;ACT[b.dataset.act]&&ACT[b.dataset.act](b.dataset.arg,e)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.modal){S.modal=null;render(true)}if(e.key==='Enter'&&e.target.matches('tr[data-act]'))e.target.click()});
+render();
+}
+</script>
+</body>
+</html>
